@@ -1,0 +1,537 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+		0137F55651508BA9607511CF /* Embed Frameworks */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				E44D89383E217AB98D43CD9B,
+				59291127F5E1FB5F55C27098,
+			);
+			dstPath = "";
+			dstSubfolderSpec = 10;
+			name = "Embed Frameworks";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		068076F1FA2C07F13272DDE4 /* FocusBoardKit */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 4579508306AFECFE09709424 /* Build configuration list */;
+			buildPhases = (
+				DA32C054138549B16806C2D0 /* sources */,
+				EC33C8D780EC6B66B5E142E1 /* frameworks */,
+				26D6592CD40B58A9E8714A7F /* resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			fileSystemSynchronizedGroups = (
+				76733045B291F098D902A7C5,
+			);
+			name = FocusBoardKit;
+			productName = FocusBoardKit;
+			productReference = 44D6E456782C1B92AA5FF010 /* FocusBoardKit.framework */;
+			productType = com.apple.product-type.framework;
+		};
+		0B09A1358CB2195A68A6DBE8 /* FocusBoardKit.framework in link-kit-views */ = {isa = PBXBuildFile; fileRef = 44D6E456782C1B92AA5FF010 /* FocusBoardKit.framework */; };
+		1632C0A6F04548AEC849AACA /* FocusBoardViews.framework in link-views-app */ = {isa = PBXBuildFile; fileRef = 435C07C2B91E577DB90C9BC1 /* FocusBoardViews.framework */; };
+		1DF9C9364647D1137E7034C3 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CURRENT_PROJECT_VERSION = 4;
+				DEFINES_MODULE = YES;
+				DYLIB_COMPATIBILITY_VERSION = 1;
+				DYLIB_CURRENT_VERSION = 1;
+				DYLIB_INSTALL_NAME_BASE = "@rpath";
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_NSHumanReadableCopyright = "";
+				INSTALL_PATH = "$(LOCAL_LIBRARY_DIR)/Frameworks";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+					"@loader_path/Frameworks",
+				);
+				MARKETING_VERSION = 0.1;
+				PRODUCT_BUNDLE_IDENTIFIER = dev.focusboard.views;
+				PRODUCT_MODULE_NAME = FocusBoardViews;
+				PRODUCT_NAME = FocusBoardViews;
+				SKIP_INSTALL = YES;
+				SWIFT_INSTALL_OBJC_HEADER = NO;
+				VERSIONING_SYSTEM = "apple-generic";
+			};
+			name = Debug;
+		};
+		25CDC336E0F2EE92BB049E91 /* PBXContainerItemProxy app->views */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = C05AE8C1B0939DDEBED7DB16 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = CF096590596E5918308B163C;
+			remoteInfo = FocusBoardViews;
+		};
+		26D6592CD40B58A9E8714A7F /* Resources (kit) */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		2A44C54E23411059C3A1A1E1 /* main */ = {
+			isa = PBXGroup;
+			children = (
+				76733045B291F098D902A7C5 /* FocusBoardKit */,
+				F02ABBA1042B48A61030E8A0 /* FocusBoardViews */,
+				4C0FB8EF8F63D52EC400B9DF /* FocusBoardApp */,
+				C863DA5204F95EC573510473 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		3141B8676BE49E2A0B85653C /* Build configuration list for views */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				1DF9C9364647D1137E7034C3 /* Debug */,
+				413873434839351F00717246 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		40DE17C6DFF1D53FB3E36C71 /* Sources (views) */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		413873434839351F00717246 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CURRENT_PROJECT_VERSION = 4;
+				DEFINES_MODULE = YES;
+				DYLIB_COMPATIBILITY_VERSION = 1;
+				DYLIB_CURRENT_VERSION = 1;
+				DYLIB_INSTALL_NAME_BASE = "@rpath";
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_NSHumanReadableCopyright = "";
+				INSTALL_PATH = "$(LOCAL_LIBRARY_DIR)/Frameworks";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+					"@loader_path/Frameworks",
+				);
+				MARKETING_VERSION = 0.1;
+				PRODUCT_BUNDLE_IDENTIFIER = dev.focusboard.views;
+				PRODUCT_MODULE_NAME = FocusBoardViews;
+				PRODUCT_NAME = FocusBoardViews;
+				SKIP_INSTALL = YES;
+				SWIFT_INSTALL_OBJC_HEADER = NO;
+				VERSIONING_SYSTEM = "apple-generic";
+			};
+			name = Release;
+		};
+		435C07C2B91E577DB90C9BC1 /* FocusBoardViews.framework */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; includeInIndex = 0; path = FocusBoardViews.framework; sourceTree = BUILT_PRODUCTS_DIR; };
+		44D6E456782C1B92AA5FF010 /* FocusBoardKit.framework */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; includeInIndex = 0; path = FocusBoardKit.framework; sourceTree = BUILT_PRODUCTS_DIR; };
+		4579508306AFECFE09709424 /* Build configuration list for kit */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				71330E1C30A57CA85C643232 /* Debug */,
+				9591E906B01B8F79D630D846 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		4C0FB8EF8F63D52EC400B9DF /* FocusBoardApp */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			exceptions = (
+				B16C828F7038656249A3932F /* Exceptions for FocusBoardApp */,
+			);
+			path = FocusBoardApp;
+			sourceTree = "<group>";
+		};
+		50AB38F2986108A621958F40 /* PBXTargetDependency views->kit */ = {
+			isa = PBXTargetDependency;
+			target = 068076F1FA2C07F13272DDE4 /* FocusBoardKit */;
+			targetProxy = 91D6BC7F970959BAED7156DC /* PBXContainerItemProxy */;
+		};
+		59291127F5E1FB5F55C27098 /* FocusBoardViews.framework in embed-views */ = {isa = PBXBuildFile; fileRef = 435C07C2B91E577DB90C9BC1 /* FocusBoardViews.framework */;
+			settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy); }; };
+		5B6AC7DBAE4C2558F896A5DE /* PBXTargetDependency app->views */ = {
+			isa = PBXTargetDependency;
+			target = CF096590596E5918308B163C /* FocusBoardViews */;
+			targetProxy = 25CDC336E0F2EE92BB049E91 /* PBXContainerItemProxy */;
+		};
+		6FE3CD7E6FC872A00D98D8E8 /* PBXContainerItemProxy app->kit */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = C05AE8C1B0939DDEBED7DB16 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 068076F1FA2C07F13272DDE4;
+			remoteInfo = FocusBoardKit;
+		};
+		7087FCF1AD3F987A6F30C332 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_ENTITLEMENTS = FocusBoardApp/FocusBoardApp.entitlements;
+				COMBINE_HIDPI_IMAGES = YES;
+				CURRENT_PROJECT_VERSION = 4;
+				ENABLE_PREVIEWS = YES;
+				INFOPLIST_FILE = FocusBoardApp/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+				);
+				MARKETING_VERSION = 0.1;
+				PRODUCT_BUNDLE_IDENTIFIER = dev.focusboard.app;
+				PRODUCT_MODULE_NAME = FocusBoardApp;
+				PRODUCT_NAME = FocusBoard;
+			};
+			name = Release;
+		};
+		71330E1C30A57CA85C643232 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CURRENT_PROJECT_VERSION = 4;
+				DEFINES_MODULE = YES;
+				DYLIB_COMPATIBILITY_VERSION = 1;
+				DYLIB_CURRENT_VERSION = 1;
+				DYLIB_INSTALL_NAME_BASE = "@rpath";
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_NSHumanReadableCopyright = "";
+				INSTALL_PATH = "$(LOCAL_LIBRARY_DIR)/Frameworks";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+					"@loader_path/Frameworks",
+				);
+				MARKETING_VERSION = 0.1;
+				PRODUCT_BUNDLE_IDENTIFIER = dev.focusboard.kit;
+				PRODUCT_MODULE_NAME = FocusBoardKit;
+				PRODUCT_NAME = FocusBoardKit;
+				SKIP_INSTALL = YES;
+				SWIFT_INSTALL_OBJC_HEADER = NO;
+				VERSIONING_SYSTEM = "apple-generic";
+			};
+			name = Debug;
+		};
+		76733045B291F098D902A7C5 /* FocusBoardKit */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = FocusBoardKit;
+			sourceTree = "<group>";
+		};
+		887D4B5F61EA6AAAF609F3AC /* Build configuration list for project */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				A1FEF218C4C57CE118AD5A8A /* Debug */,
+				D49EF4AC7029FD1A8C1140E0 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		91D6BC7F970959BAED7156DC /* PBXContainerItemProxy views->kit */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = C05AE8C1B0939DDEBED7DB16 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 068076F1FA2C07F13272DDE4;
+			remoteInfo = FocusBoardKit;
+		};
+		9558662E3E69AE860271A4F4 /* Resources (app) */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		9591E906B01B8F79D630D846 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CURRENT_PROJECT_VERSION = 4;
+				DEFINES_MODULE = YES;
+				DYLIB_COMPATIBILITY_VERSION = 1;
+				DYLIB_CURRENT_VERSION = 1;
+				DYLIB_INSTALL_NAME_BASE = "@rpath";
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_NSHumanReadableCopyright = "";
+				INSTALL_PATH = "$(LOCAL_LIBRARY_DIR)/Frameworks";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+					"@loader_path/Frameworks",
+				);
+				MARKETING_VERSION = 0.1;
+				PRODUCT_BUNDLE_IDENTIFIER = dev.focusboard.kit;
+				PRODUCT_MODULE_NAME = FocusBoardKit;
+				PRODUCT_NAME = FocusBoardKit;
+				SKIP_INSTALL = YES;
+				SWIFT_INSTALL_OBJC_HEADER = NO;
+				VERSIONING_SYSTEM = "apple-generic";
+			};
+			name = Release;
+		};
+		99C19E637D392C4CB9E5C988 /* Resources (views) */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		9BF40E1BDDC3A3F8CCEC3A6F /* FocusBoardKit.framework in link-kit-app */ = {isa = PBXBuildFile; fileRef = 44D6E456782C1B92AA5FF010 /* FocusBoardKit.framework */; };
+		A1FEF218C4C57CE118AD5A8A /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = YES;
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CODE_SIGNING_ALLOWED = YES;
+				CODE_SIGNING_REQUIRED = YES;
+				CODE_SIGN_IDENTITY = "-";
+				CODE_SIGN_STYLE = Manual;
+				COPY_PHASE_STRIP = NO;
+				DEAD_CODE_STRIPPING = YES;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				DEVELOPMENT_TEAM = "";
+				ENABLE_APP_SANDBOX = YES;
+				ENABLE_HARDENED_RUNTIME = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = NO;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"DEBUG=1",
+					"$(inherited)",
+				);
+				GENERATE_INFOPLIST_FILE = NO;
+				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
+				MACOSX_DEPLOYMENT_TARGET = 14.0;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				ONLY_ACTIVE_ARCH = YES;
+				PROVISIONING_PROFILE_SPECIFIER = "";
+				SDKROOT = macosx;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = (
+					DEBUG,
+					"$(inherited)",
+				);
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 5.0;
+			};
+			name = Debug;
+		};
+		A612554AFBDBB78BBE69496E /* FocusBoard.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = FocusBoard.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		B16C828F7038656249A3932F /* Exceptions for FocusBoardApp */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				Info.plist,
+				FocusBoardApp.entitlements,
+			);
+			target = D74E7609E2636BC4B28B2533 /* FocusBoardApp */;
+		};
+		BB33686D42DB52E6DE14D89D /* Frameworks (app) */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				9BF40E1BDDC3A3F8CCEC3A6F,
+				1632C0A6F04548AEC849AACA,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		BF1A5824ECBF9A6F85D3C35B /* Frameworks (views) */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				0B09A1358CB2195A68A6DBE8,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		C05AE8C1B0939DDEBED7DB16 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = 1;
+				LastSwiftUpdateCheck = 1600;
+				LastUpgradeCheck = 1600;
+				TargetAttributes = {
+					068076F1FA2C07F13272DDE4 = {
+						CreatedOnToolsVersion = 16.0;
+					};
+					CF096590596E5918308B163C = {
+						CreatedOnToolsVersion = 16.0;
+					};
+					D74E7609E2636BC4B28B2533 = {
+						CreatedOnToolsVersion = 16.0;
+					};
+				};
+			};
+			buildConfigurationList = 887D4B5F61EA6AAAF609F3AC /* Build configuration list */;
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				en,
+				Base,
+			);
+			mainGroup = 2A44C54E23411059C3A1A1E1;
+			minimizedProjectReferenceProxies = 1;
+			preferredProjectObjectVersion = 77;
+			productRefGroup = C863DA5204F95EC573510473 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				068076F1FA2C07F13272DDE4 /* FocusBoardKit */,
+				CF096590596E5918308B163C /* FocusBoardViews */,
+				D74E7609E2636BC4B28B2533 /* FocusBoard */,
+			);
+		};
+		C57B8E19E49BC7C33EC0693D /* Build configuration list for app */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				F81D34D9EA971A5EDC4B315B /* Debug */,
+				7087FCF1AD3F987A6F30C332 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		C863DA5204F95EC573510473 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				44D6E456782C1B92AA5FF010 /* FocusBoardKit.framework */,
+				435C07C2B91E577DB90C9BC1 /* FocusBoardViews.framework */,
+				A612554AFBDBB78BBE69496E /* FocusBoard.app */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		CF096590596E5918308B163C /* FocusBoardViews */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 3141B8676BE49E2A0B85653C /* Build configuration list */;
+			buildPhases = (
+				40DE17C6DFF1D53FB3E36C71 /* sources */,
+				BF1A5824ECBF9A6F85D3C35B /* frameworks */,
+				99C19E637D392C4CB9E5C988 /* resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				50AB38F2986108A621958F40 /* PBXTargetDependency */,
+			);
+			fileSystemSynchronizedGroups = (
+				F02ABBA1042B48A61030E8A0,
+			);
+			name = FocusBoardViews;
+			productName = FocusBoardViews;
+			productReference = 435C07C2B91E577DB90C9BC1 /* FocusBoardViews.framework */;
+			productType = com.apple.product-type.framework;
+		};
+		D49EF4AC7029FD1A8C1140E0 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = YES;
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CODE_SIGNING_ALLOWED = YES;
+				CODE_SIGNING_REQUIRED = YES;
+				CODE_SIGN_IDENTITY = "-";
+				CODE_SIGN_STYLE = Manual;
+				COPY_PHASE_STRIP = NO;
+				DEAD_CODE_STRIPPING = YES;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				DEVELOPMENT_TEAM = "";
+				ENABLE_APP_SANDBOX = YES;
+				ENABLE_HARDENED_RUNTIME = NO;
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = NO;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GENERATE_INFOPLIST_FILE = NO;
+				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
+				MACOSX_DEPLOYMENT_TARGET = 14.0;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				PROVISIONING_PROFILE_SPECIFIER = "";
+				SDKROOT = macosx;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				SWIFT_VERSION = 5.0;
+				VALIDATE_PRODUCT = YES;
+			};
+			name = Release;
+		};
+		D74E7609E2636BC4B28B2533 /* FocusBoard */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = C57B8E19E49BC7C33EC0693D /* Build configuration list */;
+			buildPhases = (
+				E3270F6F9CA8B971B50AD880 /* sources */,
+				BB33686D42DB52E6DE14D89D /* frameworks */,
+				9558662E3E69AE860271A4F4 /* resources */,
+				0137F55651508BA9607511CF /* embed-frameworks */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				E489FC7C1DCC89C1F9877CA8 /* PBXTargetDependency */,
+				5B6AC7DBAE4C2558F896A5DE /* PBXTargetDependency */,
+			);
+			fileSystemSynchronizedGroups = (
+				4C0FB8EF8F63D52EC400B9DF,
+			);
+			name = FocusBoard;
+			productName = FocusBoard;
+			productReference = A612554AFBDBB78BBE69496E /* FocusBoard.app */;
+			productType = com.apple.product-type.application;
+		};
+		DA32C054138549B16806C2D0 /* Sources (kit) */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		E3270F6F9CA8B971B50AD880 /* Sources (app) */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		E44D89383E217AB98D43CD9B /* FocusBoardKit.framework in embed-kit */ = {isa = PBXBuildFile; fileRef = 44D6E456782C1B92AA5FF010 /* FocusBoardKit.framework */;
+			settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy); }; };
+		E489FC7C1DCC89C1F9877CA8 /* PBXTargetDependency app->kit */ = {
+			isa = PBXTargetDependency;
+			target = 068076F1FA2C07F13272DDE4 /* FocusBoardKit */;
+			targetProxy = 6FE3CD7E6FC872A00D98D8E8 /* PBXContainerItemProxy */;
+		};
+		EC33C8D780EC6B66B5E142E1 /* Frameworks (kit) */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		F02ABBA1042B48A61030E8A0 /* FocusBoardViews */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = FocusBoardViews;
+			sourceTree = "<group>";
+		};
+		F81D34D9EA971A5EDC4B315B /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_ENTITLEMENTS = FocusBoardApp/FocusBoardApp.entitlements;
+				COMBINE_HIDPI_IMAGES = YES;
+				CURRENT_PROJECT_VERSION = 4;
+				ENABLE_PREVIEWS = YES;
+				INFOPLIST_FILE = FocusBoardApp/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+				);
+				MARKETING_VERSION = 0.1;
+				PRODUCT_BUNDLE_IDENTIFIER = dev.focusboard.app;
+				PRODUCT_MODULE_NAME = FocusBoardApp;
+				PRODUCT_NAME = FocusBoard;
+			};
+			name = Debug;
+		};
+	};
+	rootObject = C05AE8C1B0939DDEBED7DB16 /* Project object */;
+}

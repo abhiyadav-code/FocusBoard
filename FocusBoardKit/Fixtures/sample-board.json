@@ -1,0 +1,799 @@
+{
+  "schemaVersion": 1,
+  "generatedAt": "2026-12-26T17:00:00Z",
+  "timeZone": "America/Los_Angeles",
+  "sources": [],
+  "workstreams": [
+    {
+      "id": "website",
+      "label": "Website relaunch",
+      "glyph": "🌐",
+      "color": "#2F6FEB",
+      "sourceParentId": "c2FtcGxlNjgwMmU4ZWI1Yg",
+      "order": 1
+    },
+    {
+      "id": "mobile",
+      "label": "Mobile app",
+      "glyph": "📱",
+      "color": "#1FA97A",
+      "sourceParentId": "c2FtcGxlMWI0MzY2NmNlYg",
+      "order": 2
+    },
+    {
+      "id": "reliability",
+      "label": "Reliability",
+      "glyph": "🛡️",
+      "color": "#D4492F",
+      "sourceParentId": "c2FtcGxlNTY3NjFhMjVjOA",
+      "order": 3
+    },
+    {
+      "id": "planning",
+      "label": "Planning & roadmap",
+      "glyph": "🧭",
+      "color": "#7B5BD6",
+      "sourceParentId": "c2FtcGxlZTBhZWJkM2RmNg",
+      "order": 4
+    },
+    {
+      "id": "research",
+      "label": "Customer research",
+      "glyph": "🔍",
+      "color": "#B8469E",
+      "sourceParentId": "c2FtcGxlOTk3NjlhMzQxMw",
+      "order": 5
+    },
+    {
+      "id": "admin",
+      "label": "Admin & onboarding",
+      "glyph": "⚙️",
+      "color": "#7A8899",
+      "sourceParentId": "c2FtcGxlYmRjMmE4YzA2Mg",
+      "order": 6
+    }
+  ],
+  "items": [
+    {
+      "id": "gt:c2FtcGxlMGIyNTM2N2EyMg",
+      "title": "Present the launch plan and 2027 roadmap",
+      "workstreamId": "website",
+      "due": "2027-01-14",
+      "kind": "readout",
+      "status": "open",
+      "source": "google-tasks",
+      "url": "https://tasks.google.com/task/sample0b25367a22",
+      "spanId": "span:launch-readout"
+    },
+    {
+      "id": "gt:c2FtcGxlZDBhMjUzYjJiMA",
+      "title": "Write the redirect map for the old site",
+      "workstreamId": "website",
+      "due": "2027-01-08",
+      "kind": "task",
+      "status": "open",
+      "source": "google-tasks",
+      "url": "https://tasks.google.com/task/sampled0a253b2b0",
+      "spanId": null
+    },
+    {
+      "id": "gt:c2FtcGxlYWFjZGRhOGZiMA",
+      "title": "Pick a vendor for product photography",
+      "workstreamId": "website",
+      "due": "2027-01-08",
+      "kind": "task",
+      "status": "open",
+      "source": "google-tasks",
+      "url": "https://tasks.google.com/task/sampleaacdda8fb0",
+      "spanId": null
+    },
+    {
+      "id": "gt:c2FtcGxlODdhYTQ1NDIzZA",
+      "title": "Line up the launch, design and pricing readouts",
+      "workstreamId": "website",
+      "due": "2027-01-08",
+      "kind": "prep",
+      "status": "open",
+      "source": "google-tasks",
+      "url": "https://tasks.google.com/task/sample87aa45423d",
+      "spanId": "span:launch-readout"
+    },
+    {
+      "id": "gt:c2FtcGxlYTgxMTdmZDMwYQ",
+      "title": "Review the launch plan with engineering",
+      "workstreamId": "website",
+      "due": "2027-01-08",
+      "kind": "prep",
+      "status": "open",
+      "source": "google-tasks",
+      "url": "https://tasks.google.com/task/samplea8117fd30a",
+      "spanId": "span:launch-readout"
+    },
+    {
+      "id": "gt:c2FtcGxlMDU1ZWM1N2U5MA",
+      "title": "Collect traffic numbers for the ten busiest pages",
+      "workstreamId": "website",
+      "due": "2027-01-06",
+      "kind": "prep",
+      "status": "open",
+      "source": "google-tasks",
+      "url": "https://tasks.google.com/task/sample055ec57e90",
+      "spanId": "span:launch-readout"
+    },
+    {
+      "id": "gt:c2FtcGxlNGE0MTc2YjcxYg",
+      "title": "Draft the launch plan and 2027 roadmap",
+      "workstreamId": "website",
+      "due": "2026-12-31",
+      "kind": "prep",
+      "status": "open",
+      "source": "google-tasks",
+      "url": "https://tasks.google.com/task/sample4a4176b71b",
+      "spanId": "span:launch-readout"
+    },
+    {
+      "id": "gt:c2FtcGxlNjk4YmZiNmUyNw",
+      "title": "Draft the pricing page concept",
+      "workstreamId": "website",
+      "due": "2026-12-31",
+      "kind": "milestone",
+      "status": "open",
+      "source": "google-tasks",
+      "url": "https://tasks.google.com/task/sample698bfb6e27",
+      "spanId": "span:pricing"
+    },
+    {
+      "id": "gt:c2FtcGxlYjQxZDVhNWM1MQ",
+      "title": "Follow up on who owns the help centre move",
+      "workstreamId": "website",
+      "due": "2026-12-25",
+      "kind": "task",
+      "status": "open",
+      "source": "google-tasks",
+      "url": "https://tasks.google.com/task/sampleb41d5a5c51",
+      "spanId": null
+    },
+    {
+      "id": "gt:c2FtcGxlYzUyMjdjMGNhMA",
+      "title": "Review the accessibility one-pager",
+      "workstreamId": "website",
+      "due": "2026-12-23",
+      "kind": "task",
+      "status": "open",
+      "source": "google-tasks",
+      "url": "https://tasks.google.com/task/samplec5227c0ca0",
+      "spanId": null
+    },
+    {
+      "id": "gt:c2FtcGxlOWQwY2Y5ODlkNA",
+      "title": "Swap feedback on the homepage copy",
+      "workstreamId": "website",
+      "due": "2026-12-18",
+      "kind": "task",
+      "status": "open",
+      "source": "google-tasks",
+      "url": "https://tasks.google.com/task/sample9d0cf989d4",
+      "spanId": null
+    },
+    {
+      "id": "gt:c2FtcGxlZWU4ZTZmM2I4Ng",
+      "title": "Ask the blog team for a launch slot",
+      "workstreamId": "website",
+      "due": "2026-12-18",
+      "kind": "task",
+      "status": "open",
+      "source": "google-tasks",
+      "url": "https://tasks.google.com/task/sampleee8e6f3b86",
+      "spanId": null
+    },
+    {
+      "id": "gt:c2FtcGxlNTdhNjY0ODU1Nw",
+      "title": "Share notes from the strategy session",
+      "workstreamId": "website",
+      "due": "2026-12-17",
+      "kind": "task",
+      "status": "open",
+      "source": "google-tasks",
+      "url": "https://tasks.google.com/task/sample57a6648557",
+      "spanId": null
+    },
+    {
+      "id": "gt:c2FtcGxlZDM1NjdiYWQ1Ng",
+      "title": "Agree the beta feature list before the freeze",
+      "workstreamId": "mobile",
+      "due": "2027-01-13",
+      "kind": "milestone",
+      "status": "open",
+      "source": "google-tasks",
+      "url": "https://tasks.google.com/task/sampled3567bad56",
+      "spanId": "span:beta-freeze"
+    },
+    {
+      "id": "gt:c2FtcGxlN2FlMGVlOGM2NA",
+      "title": "Bring the tablet layout into the beta plan",
+      "workstreamId": "mobile",
+      "due": "2027-01-08",
+      "kind": "task",
+      "status": "open",
+      "source": "google-tasks",
+      "url": "https://tasks.google.com/task/sample7ae0ee8c64",
+      "spanId": null
+    },
+    {
+      "id": "gt:c2FtcGxlMTFjODc3Njk5YQ",
+      "title": "Define how testers report a crash",
+      "workstreamId": "mobile",
+      "due": "2027-01-05",
+      "kind": "prep",
+      "status": "open",
+      "source": "google-tasks",
+      "url": "https://tasks.google.com/task/sample11c877699a",
+      "spanId": "span:beta-freeze"
+    },
+    {
+      "id": "gt:c2FtcGxlNzIxMGU5NTgwNw",
+      "title": "Update the requirements with what testers said",
+      "workstreamId": "mobile",
+      "due": "2026-12-31",
+      "kind": "prep",
+      "status": "open",
+      "source": "google-tasks",
+      "url": "https://tasks.google.com/task/sample7210e95807",
+      "spanId": "span:beta-freeze"
+    },
+    {
+      "id": "gt:c2FtcGxlNjA3ZTMxMGZiMw",
+      "title": "Send design one packet: notes and target experience",
+      "workstreamId": "mobile",
+      "due": "2026-12-18",
+      "kind": "prep",
+      "status": "open",
+      "source": "google-tasks",
+      "url": "https://tasks.google.com/task/sample607e310fb3",
+      "spanId": "span:beta-freeze"
+    },
+    {
+      "id": "gt:c2FtcGxlMGFkMDg4NmY5Yw",
+      "title": "Circulate the beta goal to the four teams",
+      "workstreamId": "mobile",
+      "due": "2026-12-18",
+      "kind": "prep",
+      "status": "open",
+      "source": "google-tasks",
+      "url": "https://tasks.google.com/task/sample0ad0886f9c",
+      "spanId": "span:beta-freeze"
+    },
+    {
+      "id": "gt:c2FtcGxlY2IyODBkOWUxMQ",
+      "title": "Join the mobile release channel",
+      "workstreamId": "mobile",
+      "due": "2026-12-17",
+      "kind": "task",
+      "status": "open",
+      "source": "google-tasks",
+      "url": "https://tasks.google.com/task/samplecb280d9e11",
+      "spanId": null
+    },
+    {
+      "id": "gt:c2FtcGxlOWYxZGY5YWEzMg",
+      "title": "Go or no-go on the spring conference demo",
+      "workstreamId": "reliability",
+      "due": "2027-01-08",
+      "kind": "task",
+      "status": "open",
+      "source": "google-tasks",
+      "url": "https://tasks.google.com/task/sample9f1df9aa32",
+      "spanId": null
+    },
+    {
+      "id": "gt:c2FtcGxlMzNmYzIzZmZkNQ",
+      "title": "Agree which alerts page someone at night",
+      "workstreamId": "reliability",
+      "due": "2027-01-08",
+      "kind": "prep",
+      "status": "open",
+      "source": "google-tasks",
+      "url": "https://tasks.google.com/task/sample33fc23ffd5",
+      "spanId": "span:reliability-review"
+    },
+    {
+      "id": "gt:c2FtcGxlNjc2ZGYwYzUxNA",
+      "title": "Ask for a review of the backup plan",
+      "workstreamId": "reliability",
+      "due": "2026-12-18",
+      "kind": "prep",
+      "status": "open",
+      "source": "google-tasks",
+      "url": "https://tasks.google.com/task/sample676df0c514",
+      "spanId": "span:reliability-review"
+    },
+    {
+      "id": "gt:c2FtcGxlYzY0YWY1ZTQ4ZQ",
+      "title": "Merge the two incident checklists",
+      "workstreamId": "reliability",
+      "due": "2026-12-18",
+      "kind": "prep",
+      "status": "open",
+      "source": "google-tasks",
+      "url": "https://tasks.google.com/task/samplec64af5e48e",
+      "spanId": "span:reliability-review"
+    },
+    {
+      "id": "gt:c2FtcGxlZTNmNmI1ZTVlMg",
+      "title": "Decline the unused monitoring trial",
+      "workstreamId": "reliability",
+      "due": "2026-12-18",
+      "kind": "task",
+      "status": "open",
+      "source": "google-tasks",
+      "url": "https://tasks.google.com/task/samplee3f6b5e5e2",
+      "spanId": null
+    },
+    {
+      "id": "gt:c2FtcGxlNWVkNzA4ZDFhYg",
+      "title": "Confirm the review slot on the 14th",
+      "workstreamId": "reliability",
+      "due": "2026-12-17",
+      "kind": "prep",
+      "status": "open",
+      "source": "google-tasks",
+      "url": "https://tasks.google.com/task/sample5ed708d1ab",
+      "spanId": "span:reliability-review"
+    },
+    {
+      "id": "gt:c2FtcGxlZmM1MzI0YmZjYw",
+      "title": "Add the roadmap to the team tracker",
+      "workstreamId": "planning",
+      "due": "2027-01-13",
+      "kind": "task",
+      "status": "open",
+      "source": "google-tasks",
+      "url": "https://tasks.google.com/task/samplefc5324bfcc",
+      "spanId": null
+    },
+    {
+      "id": "gt:c2FtcGxlN2IzZTAyZGYxOQ",
+      "title": "Hand over the design system",
+      "workstreamId": "planning",
+      "due": "2027-01-08",
+      "kind": "milestone",
+      "status": "open",
+      "source": "google-tasks",
+      "url": "https://tasks.google.com/task/sample7b3e02df19",
+      "spanId": "span:design-handoff"
+    },
+    {
+      "id": "gt:c2FtcGxlMzNiOGY0ZTdhZg",
+      "title": "Offsite story and baseline deck",
+      "workstreamId": "planning",
+      "due": "2026-12-24",
+      "kind": "milestone",
+      "status": "open",
+      "source": "google-tasks",
+      "url": "https://tasks.google.com/task/sample33b8f4e7af",
+      "spanId": "span:offsite-deck"
+    },
+    {
+      "id": "gt:c2FtcGxlZTBhNjU2NWRjYw",
+      "title": "Split the deck between the four of us",
+      "workstreamId": "planning",
+      "due": "2026-12-18",
+      "kind": "prep",
+      "status": "open",
+      "source": "google-tasks",
+      "url": "https://tasks.google.com/task/samplee0a6565dcc",
+      "spanId": "span:offsite-deck"
+    },
+    {
+      "id": "gt:c2FtcGxlMDEzOWI4OTlhMw",
+      "title": "Share the design guidelines for comments",
+      "workstreamId": "planning",
+      "due": "2026-12-18",
+      "kind": "prep",
+      "status": "open",
+      "source": "google-tasks",
+      "url": "https://tasks.google.com/task/sample0139b899a3",
+      "spanId": "span:design-handoff"
+    },
+    {
+      "id": "gt:c2FtcGxlNDgxMGYyMzY5Mw",
+      "title": "Draft the search proposal for async review",
+      "workstreamId": "planning",
+      "due": "2026-12-18",
+      "kind": "task",
+      "status": "open",
+      "source": "google-tasks",
+      "url": "https://tasks.google.com/task/sample4810f23693",
+      "spanId": null
+    },
+    {
+      "id": "gt:c2FtcGxlMjBhYzYzZjU3Zg",
+      "title": "Archive the duplicate research notes",
+      "workstreamId": "planning",
+      "due": "2026-12-18",
+      "kind": "prep",
+      "status": "open",
+      "source": "google-tasks",
+      "url": "https://tasks.google.com/task/sample20ac63f57f",
+      "spanId": "span:design-handoff"
+    },
+    {
+      "id": "gt:c2FtcGxlZDIyNTljNzRlZg",
+      "title": "Read the developer experience doc",
+      "workstreamId": "planning",
+      "due": "2026-12-17",
+      "kind": "prep",
+      "status": "open",
+      "source": "google-tasks",
+      "url": "https://tasks.google.com/task/sampled2259c74ef",
+      "spanId": "span:offsite-deck"
+    },
+    {
+      "id": "gt:c2FtcGxlNTVkMjM0NWNhNw",
+      "title": "One-pager: how do search and browse fit together?",
+      "workstreamId": "planning",
+      "due": "2026-12-10",
+      "kind": "task",
+      "status": "open",
+      "source": "google-tasks",
+      "url": "https://tasks.google.com/task/sample55d2345ca7",
+      "spanId": null
+    },
+    {
+      "id": "gt:c2FtcGxlYzY2ZmNiMzU5OA",
+      "title": "Write the FAQ for the new navigation",
+      "workstreamId": "planning",
+      "due": "2026-12-10",
+      "kind": "task",
+      "status": "open",
+      "source": "google-tasks",
+      "url": "https://tasks.google.com/task/samplec66fcb3598",
+      "spanId": null
+    },
+    {
+      "id": "gt:c2FtcGxlYTA2YTU1ZWQ4MA",
+      "title": "Sketch next year's personalisation proposal",
+      "workstreamId": "planning",
+      "due": null,
+      "kind": "task",
+      "status": "open",
+      "source": "google-tasks",
+      "url": "https://tasks.google.com/task/samplea06a55ed80",
+      "spanId": null
+    },
+    {
+      "id": "gt:c2FtcGxlNmI3NDFiYjFmYQ",
+      "title": "One-pager on saved baskets",
+      "workstreamId": "research",
+      "due": "2026-12-17",
+      "kind": "task",
+      "status": "open",
+      "source": "google-tasks",
+      "url": "https://tasks.google.com/task/sample6b741bb1fa",
+      "spanId": null
+    },
+    {
+      "id": "gt:c2FtcGxlZjNiYWRiOGEwYg",
+      "title": "One-pager on guest checkout",
+      "workstreamId": "research",
+      "due": "2026-12-11",
+      "kind": "task",
+      "status": "open",
+      "source": "google-tasks",
+      "url": "https://tasks.google.com/task/samplef3badb8a0b",
+      "spanId": null
+    },
+    {
+      "id": "gt:c2FtcGxlNmVjYWVlMjE4Zg",
+      "title": "Schedule the survey review with a demo",
+      "workstreamId": "research",
+      "due": "2026-12-10",
+      "kind": "task",
+      "status": "open",
+      "source": "google-tasks",
+      "url": "https://tasks.google.com/task/sample6ecaee218f",
+      "spanId": null
+    },
+    {
+      "id": "gt:c2FtcGxlMjYwODhiOWQ2YQ",
+      "title": "Write up the interview techniques",
+      "workstreamId": "research",
+      "due": "2026-12-09",
+      "kind": "task",
+      "status": "open",
+      "source": "google-tasks",
+      "url": "https://tasks.google.com/task/sample26088b9d6a",
+      "spanId": null
+    },
+    {
+      "id": "gt:c2FtcGxlM2UxYzI3OTMxMg",
+      "title": "Book intros with the platform teams",
+      "workstreamId": "admin",
+      "due": "2026-11-13",
+      "kind": "task",
+      "status": "open",
+      "source": "google-tasks",
+      "url": "https://tasks.google.com/task/sample3e1c279312",
+      "spanId": null
+    },
+    {
+      "id": "gt:c2FtcGxlOTBhMzkyNWJiNA",
+      "title": "Read the hosting decision doc",
+      "workstreamId": "admin",
+      "due": "2026-11-13",
+      "kind": "task",
+      "status": "open",
+      "source": "google-tasks",
+      "url": "https://tasks.google.com/task/sample90a3925bb4",
+      "spanId": null
+    }
+  ],
+  "spans": [
+    {
+      "id": "span:launch-readout",
+      "label": "Launch plan + readout",
+      "workstreamId": "website",
+      "start": "2026-12-28",
+      "end": "2027-01-14",
+      "milestoneItemId": "gt:c2FtcGxlMGIyNTM2N2EyMg",
+      "stepItemIds": [
+        "gt:c2FtcGxlNGE0MTc2YjcxYg",
+        "gt:c2FtcGxlMDU1ZWM1N2U5MA",
+        "gt:c2FtcGxlYTgxMTdmZDMwYQ",
+        "gt:c2FtcGxlODdhYTQ1NDIzZA"
+      ],
+      "confidence": "confirmed"
+    },
+    {
+      "id": "span:beta-freeze",
+      "label": "Beta feature freeze",
+      "workstreamId": "mobile",
+      "start": "2026-12-18",
+      "end": "2027-01-13",
+      "milestoneItemId": "gt:c2FtcGxlZDM1NjdiYWQ1Ng",
+      "stepItemIds": [
+        "gt:c2FtcGxlMGFkMDg4NmY5Yw",
+        "gt:c2FtcGxlNjA3ZTMxMGZiMw",
+        "gt:c2FtcGxlNzIxMGU5NTgwNw",
+        "gt:c2FtcGxlMTFjODc3Njk5YQ"
+      ],
+      "confidence": "confirmed"
+    },
+    {
+      "id": "span:reliability-review",
+      "label": "Reliability review",
+      "workstreamId": "reliability",
+      "start": "2026-12-17",
+      "end": "2027-01-14",
+      "milestoneItemId": null,
+      "stepItemIds": [
+        "gt:c2FtcGxlNWVkNzA4ZDFhYg",
+        "gt:c2FtcGxlYzY0YWY1ZTQ4ZQ",
+        "gt:c2FtcGxlNjc2ZGYwYzUxNA",
+        "gt:c2FtcGxlMzNmYzIzZmZkNQ"
+      ],
+      "confidence": "proposed"
+    },
+    {
+      "id": "span:design-handoff",
+      "label": "Design system handoff",
+      "workstreamId": "planning",
+      "start": "2026-12-17",
+      "end": "2027-01-08",
+      "milestoneItemId": "gt:c2FtcGxlN2IzZTAyZGYxOQ",
+      "stepItemIds": [
+        "gt:c2FtcGxlZDIyNTljNzRlZg",
+        "gt:c2FtcGxlMDEzOWI4OTlhMw",
+        "gt:c2FtcGxlMjBhYzYzZjU3Zg"
+      ],
+      "confidence": "confirmed"
+    },
+    {
+      "id": "span:offsite-deck",
+      "label": "Offsite story + deck",
+      "workstreamId": "planning",
+      "start": "2026-12-17",
+      "end": "2026-12-24",
+      "milestoneItemId": "gt:c2FtcGxlMzNiOGY0ZTdhZg",
+      "stepItemIds": [
+        "gt:c2FtcGxlZDIyNTljNzRlZg",
+        "gt:c2FtcGxlZTBhNjU2NWRjYw"
+      ],
+      "confidence": "confirmed"
+    },
+    {
+      "id": "span:pricing",
+      "label": "Pricing page concept",
+      "workstreamId": "website",
+      "start": "2026-12-28",
+      "end": "2026-12-31",
+      "milestoneItemId": "gt:c2FtcGxlNjk4YmZiNmUyNw",
+      "stepItemIds": [],
+      "confidence": "proposed"
+    }
+  ],
+  "blackouts": [
+    {
+      "start": "2026-12-24",
+      "end": "2027-01-01",
+      "label": "Holidays"
+    }
+  ],
+  "schedule": [
+    {
+      "id": "entry-1",
+      "date": "2026-12-29",
+      "start": "09:00",
+      "end": "10:00",
+      "kind": "focus",
+      "title": "Draft the launch plan and 2027 roadmap",
+      "workstreamId": "website",
+      "itemId": "gt:c2FtcGxlNGE0MTc2YjcxYg"
+    },
+    {
+      "id": "entry-2",
+      "date": "2026-12-29",
+      "start": "10:00",
+      "end": "11:00",
+      "kind": "meeting",
+      "title": "Team weekly"
+    },
+    {
+      "id": "entry-3",
+      "date": "2026-12-29",
+      "start": "11:00",
+      "end": "12:30",
+      "kind": "focus",
+      "title": "Draft the launch plan and 2027 roadmap",
+      "workstreamId": "website",
+      "itemId": "gt:c2FtcGxlNGE0MTc2YjcxYg"
+    },
+    {
+      "id": "entry-4",
+      "date": "2026-12-29",
+      "start": "12:30",
+      "end": "13:15",
+      "kind": "focus",
+      "title": "Draft the pricing page concept",
+      "workstreamId": "website",
+      "itemId": "gt:c2FtcGxlNjk4YmZiNmUyNw"
+    },
+    {
+      "id": "entry-5",
+      "date": "2026-12-29",
+      "start": "13:45",
+      "end": "14:30",
+      "kind": "hold",
+      "title": "Overdue sweep",
+      "workstreamId": "website"
+    },
+    {
+      "id": "entry-6",
+      "date": "2026-12-30",
+      "start": "09:00",
+      "end": "12:00",
+      "kind": "focus",
+      "title": "Draft the launch plan and 2027 roadmap",
+      "workstreamId": "website",
+      "itemId": "gt:c2FtcGxlNGE0MTc2YjcxYg"
+    },
+    {
+      "id": "entry-7",
+      "date": "2026-12-30",
+      "start": "13:00",
+      "end": "14:30",
+      "kind": "focus",
+      "title": "Draft the pricing page concept",
+      "workstreamId": "website",
+      "itemId": "gt:c2FtcGxlNjk4YmZiNmUyNw"
+    },
+    {
+      "id": "entry-8",
+      "date": "2026-12-31",
+      "start": "09:00",
+      "end": "11:00",
+      "kind": "focus",
+      "title": "Draft the launch plan and 2027 roadmap",
+      "workstreamId": "website",
+      "itemId": "gt:c2FtcGxlNGE0MTc2YjcxYg"
+    },
+    {
+      "id": "entry-9",
+      "date": "2026-12-31",
+      "start": "11:30",
+      "end": "13:00",
+      "kind": "focus",
+      "title": "Draft the pricing page concept",
+      "workstreamId": "website",
+      "itemId": "gt:c2FtcGxlNjk4YmZiNmUyNw"
+    },
+    {
+      "id": "entry-10",
+      "date": "2027-01-04",
+      "start": "09:00",
+      "end": "10:00",
+      "kind": "focus",
+      "title": "Define how testers report a crash",
+      "workstreamId": "mobile",
+      "itemId": "gt:c2FtcGxlMTFjODc3Njk5YQ"
+    },
+    {
+      "id": "entry-11",
+      "date": "2027-01-04",
+      "start": "10:00",
+      "end": "11:00",
+      "kind": "meeting",
+      "title": "Team weekly"
+    },
+    {
+      "id": "entry-12",
+      "date": "2027-01-04",
+      "start": "11:00",
+      "end": "12:30",
+      "kind": "focus",
+      "title": "Define how testers report a crash",
+      "workstreamId": "mobile",
+      "itemId": "gt:c2FtcGxlMTFjODc3Njk5YQ"
+    },
+    {
+      "id": "entry-13",
+      "date": "2027-01-05",
+      "start": "09:00",
+      "end": "10:30",
+      "kind": "focus",
+      "title": "Define how testers report a crash",
+      "workstreamId": "mobile",
+      "itemId": "gt:c2FtcGxlMTFjODc3Njk5YQ"
+    },
+    {
+      "id": "entry-14",
+      "date": "2027-01-05",
+      "start": "11:00",
+      "end": "12:30",
+      "kind": "focus",
+      "title": "Update the requirements with what testers said",
+      "workstreamId": "mobile",
+      "itemId": "gt:c2FtcGxlNzIxMGU5NTgwNw"
+    },
+    {
+      "id": "entry-15",
+      "date": "2027-01-06",
+      "start": "09:00",
+      "end": "10:00",
+      "kind": "focus",
+      "title": "Collect traffic numbers for the ten busiest pages",
+      "workstreamId": "website",
+      "itemId": "gt:c2FtcGxlMDU1ZWM1N2U5MA"
+    },
+    {
+      "id": "entry-16",
+      "date": "2027-01-07",
+      "start": "09:00",
+      "end": "11:00",
+      "kind": "focus",
+      "title": "Hand over the design system",
+      "workstreamId": "planning",
+      "itemId": "gt:c2FtcGxlN2IzZTAyZGYxOQ"
+    },
+    {
+      "id": "entry-17",
+      "date": "2027-01-08",
+      "start": "09:00",
+      "end": "10:30",
+      "kind": "meeting",
+      "title": "Review the launch plan with engineering",
+      "workstreamId": "website",
+      "itemId": "gt:c2FtcGxlYTgxMTdmZDMwYQ"
+    },
+    {
+      "id": "entry-18",
+      "date": "2027-01-08",
+      "start": "11:00",
+      "end": "12:00",
+      "kind": "focus",
+      "title": "Line up the launch, design and pricing readouts",
+      "workstreamId": "website",
+      "itemId": "gt:c2FtcGxlODdhYTQ1NDIzZA"
+    }
+  ]
+}

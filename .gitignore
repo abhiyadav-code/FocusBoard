@@ -1,0 +1,10 @@
+.build/
+build/
+Renders/
+.DS_Store
+xcuserdata/
+
+# Yours, not the repository's.
+plan.json
+client_secret*.json
+google-tasks.json

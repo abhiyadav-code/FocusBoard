@@ -7,10 +7,10 @@ on your Mac.
 ![FocusBoard with sample data](docs/focusboard.png)
 
 - **One focus per day.** Every workday takes the colour of the deliverable it is for.
-- **Live Google Tasks.** Click a task to open it in Google Tasks.
-- **Today's schedule** from the calendars you choose, work and personal.
-- **Resizes like Calendar.** Text stays the same size, and a bigger window shows more.
-- **Read-only.** FocusBoard cannot change your tasks, and the app writes nothing to your calendar.
+- **Live Google Tasks.** Click a task for its notes and links. Mark it done or move its date without leaving the window.
+- **Your schedule**, today or any other day, from the calendars you choose, work and personal.
+- **Made for any window size.** A bigger window shows more and uses larger text.
+- **Asks before it can change anything.** FocusBoard signs in to read your tasks. It asks Google for more only when you first change one, and it writes nothing to your calendar.
 
 macOS 14 or later. Building needs Xcode 16 or later. Every name and task in this
 repository is made up.
@@ -91,7 +91,7 @@ bottom of the window.
 | Top left | Today's date, how much is overdue, and what is due next. Click the line to list the overdue tasks. |
 | Top right | The focus of the day. |
 | Top 3 today | The three tasks to do first. |
-| Schedule | Today's events, with a red line at the current time. All-day events sit above it. |
+| Schedule | One day's events, with a red line at the current time. All-day events sit above it. |
 | Calendar | Five weeks, starting with this one. |
 | Bar under the calendar | The next milestone, how many days are left, and how many tasks are open. |
 | Bottom left | When Google Tasks last synced. |
@@ -102,12 +102,33 @@ In the calendar:
 - A flag marks a milestone.
 - A dot takes the colour of its project. A hollow dot is overdue.
 - **+3 more** opens the full list for that day.
+- Weeks with a lot due are taller than quiet ones.
 
-### Click
+### Work with a task
 
-- A task opens in Google Tasks.
-- An event opens in Calendar.
-- The bar under the calendar opens the milestone's task.
+Click a task to see its card. The bar under the calendar opens the card of the
+milestone's task.
+
+<img src="docs/task-card.png" width="420" alt="A task's card with its notes, a link, and buttons to move it or mark it done">
+
+- **Links** in the task's notes become buttons. Paste a document's address into the notes and it is one click away.
+- **Move to** changes the due date.
+- **Mark as done** completes the task in Google Tasks. The circle beside any task does the same.
+- **Open in Google Tasks** is there for everything else.
+
+A message at the bottom of the window offers **Undo** for about eight seconds.
+
+The first time you change a task, FocusBoard asks you to approve it. Click
+**Allow** and finish in your browser. Google has no permission for "complete
+only", so this one also covers editing and deleting. FocusBoard has no code for
+either: it only changes a task's status and due date.
+
+### See another day
+
+The arrows beside **Schedule** move one day back or forward (⌘← and ⌘→). Clicking
+a day's number in the calendar goes straight to it. **Today** (⌘T) brings you back.
+
+Click an event to open Calendar.
 
 ### Choose your calendars
 
@@ -133,9 +154,9 @@ Accounts** and turn on Calendars.
 
 ### Resize
 
-Drag the window to any size from 520 × 480 up. Taller cells show more task
-titles, smaller ones fall back to dots, and a tall narrow window moves the
-schedule under the calendar.
+Drag the window to any size from 520 × 480 up. Past the default size, half of the
+extra room goes to larger, better spaced text and half to content. Small cells fall
+back to dots, and a tall narrow window moves the schedule under the calendar.
 
 <img src="docs/narrow.png" width="320" alt="FocusBoard in a tall narrow window">
 
@@ -251,11 +272,11 @@ FocusBoard marks it with ✦ to set it apart from a meeting.
 ## Privacy and security
 
 - **Your data stays on your Mac.** The app talks to Google and to nothing else. It has no analytics.
-- **Read-only access.** The Google scope is `tasks.readonly`.
+- **Read-only until you change a task.** The first sign-in uses the scope `tasks.readonly`. Marking a task done or moving it asks for `tasks`, once. The app only ever sends a status or a due date.
 - **Sign-in follows Google's desktop flow** with PKCE and a state check. A listener on `127.0.0.1` receives the reply once, then closes.
 - **Secrets live in the login keychain:** the Google client and the refresh token. Access tokens stay in memory.
 - **The cache and the plan are readable by your user account only**, inside the app's sandbox container.
-- **Only `https` links from Google Tasks are opened.**
+- **Only web links are opened.** Anything in a task's notes that is not `http` or `https` stays plain text.
 
 To remove everything, delete the app, the `~/Library/Containers/dev.focusboard.app`
 folder and the **FocusBoard Google Tasks** keychain items. Then remove FocusBoard
@@ -281,7 +302,7 @@ Four decisions explain most of the code:
 
 - **Google Tasks and the plan each own different fields.** Google Tasks decides whether a task exists, its title, its date and its status. The plan decides structure. A task you tick off on your phone therefore stays done.
 - **A due date is not a timestamp.** Google sends due dates as midnight UTC, which is the day before in the Americas. `CalendarDate` reads the first ten characters and ignores the rest.
-- **Layout is arithmetic.** `WindowLayout` and `DayCellLayout` are plain functions of width and height, so the tests sweep every size a drag passes through.
+- **Layout is arithmetic.** `WindowLayout`, `WeekHeights` and `DayCellLayout` are plain functions, so the tests sweep every size a drag passes through.
 - **Planning does not trust a stale calendar.** `BlockScheduler` reads the calendar again before it writes a block and refuses a slot that has since been taken. The app does not write blocks yet; `--propose` prints what it would pick.
 
 ## Development
@@ -290,11 +311,15 @@ Four decisions explain most of the code:
 swift test
 ```
 
-Draw the window at nine sizes with sample data, without installing it:
+Draw the window at every size with sample data, without installing it:
 
 ```bash
 swift run render-harness Renders
 ```
+
+To judge a design with your own data, set `FOCUSBOARD_TASKS` and `FOCUSBOARD_PLAN`
+to a task snapshot and a plan. `Renders` is ignored by Git, so those pictures stay
+out of the repository.
 
 `FocusBoard.xcodeproj` is generated. Adding a Swift file needs no change. After a
 change to the targets, edit `Tools/generate-xcodeproj.py` and run it.
@@ -322,5 +347,6 @@ access belongs to the app and not to your terminal. The answers are in
 | A keychain prompt after a rebuild | Enter your Mac password and choose **Always Allow**. macOS asks again because the app changed. |
 | "FocusBoard can't see your calendar yet" | Click **Allow Calendar Access**, or turn it on in **System Settings > Privacy & Security > Calendars**. |
 | Google asks you to sign in every week | Publish the OAuth consent screen. Testing mode ends sign-ins after seven days. |
+| "FocusBoard needs your OK in Google" | Click **Allow** and approve it in your browser. The change you made then goes through. |
 | No focus colours | Import a plan, and check that a span covers today and has open tasks. |
 | A meeting is missing | Check whether it is all-day or marked free on a work calendar. FocusBoard hides those. |

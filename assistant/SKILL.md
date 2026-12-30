@@ -85,6 +85,13 @@ The README describes every field. Three rules prevent most mistakes:
 - Titles, due dates and status come from Google Tasks. Do not copy changes to
   them into the plan.
 
+## Tasks
+
+Keep a task's title under about 30 characters, so it fits on one line in the
+calendar. Put the detail in its notes, with the full `https` address of any
+document it needs. FocusBoard shows the notes when the user clicks the task and
+turns each address into a button.
+
 ## Tone
 
 Write for a glance: short block titles, honest estimates and no manufactured

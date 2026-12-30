@@ -5,8 +5,8 @@
 //  Google sign-in for a desktop app: authorization code with PKCE, returned to
 //  a one-shot listener on 127.0.0.1.
 //
-//  Read-only by scope. FocusBoard shows tasks and opens them; it has no reason
-//  to hold a token that could change one.
+//  The first sign-in asks to read tasks and nothing more. Permission to change
+//  them is asked for separately, the first time a task is ticked off.
 //
 //  The client id and the refresh token live in the login keychain. Access
 //  tokens stay in memory. None of them is ever logged.
@@ -81,7 +81,12 @@ enum Keychain {
 
 actor GoogleAuth {
 
-    static let scope = "https://www.googleapis.com/auth/tasks.readonly"
+    enum Permission: String {
+        case read = "https://www.googleapis.com/auth/tasks.readonly"
+        /// Google has no narrower scope that can tick off a task.
+        case change = "https://www.googleapis.com/auth/tasks"
+    }
+
     private static let clientAccount = "client"
     private static let tokenAccount = "refresh-token"
 
@@ -160,7 +165,7 @@ actor GoogleAuth {
 
     // MARK: Sign-in
 
-    func signIn() async throws {
+    func signIn(for permission: Permission) async throws {
         guard try state() != .needsSetup, let client else { throw GoogleAuthError.notConfigured }
         let verifier = Self.random(), state = Self.random()
         let challenge = Data(SHA256.hash(data: Data(verifier.utf8))).base64URL
@@ -175,7 +180,7 @@ actor GoogleAuth {
             .init(name: "client_id", value: client.clientId),
             .init(name: "redirect_uri", value: redirect),
             .init(name: "response_type", value: "code"),
-            .init(name: "scope", value: Self.scope),
+            .init(name: "scope", value: permission.rawValue),
             .init(name: "code_challenge", value: challenge),
             .init(name: "code_challenge_method", value: "S256"),
             .init(name: "state", value: state),

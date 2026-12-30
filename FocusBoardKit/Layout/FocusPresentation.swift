@@ -219,13 +219,7 @@ public struct FocusPresentation: Sendable {
 
         // MARK: Schedule
 
-        self.todaySchedule = board.schedule
-            .filter { $0.date == today && !$0.isAllDay && !$0.range.isEmpty }
-            .sorted { a, b in
-                if a.range.start != b.range.start { return a.range.start < b.range.start }
-                return a.id < b.id
-            }
-
+        self.todaySchedule = FocusPresentation.timed(board.schedule, on: today)
         self.allDayToday = board.schedule.filter { $0.date == today && $0.isAllDay }
 
         // MARK: Header
@@ -273,6 +267,23 @@ public struct FocusPresentation: Sendable {
     }
 
     // MARK: - Lookups
+
+    /// Any day's timed events, in order. The schedule can show days other than today.
+    public func schedule(on day: CalendarDate) -> [ScheduleEntry] {
+        FocusPresentation.timed(board.schedule, on: day)
+    }
+
+    public func allDay(on day: CalendarDate) -> [ScheduleEntry] {
+        board.schedule.filter { $0.date == day && $0.isAllDay }
+    }
+
+    private static func timed(_ schedule: [ScheduleEntry], on day: CalendarDate) -> [ScheduleEntry] {
+        schedule.filter { $0.date == day && !$0.isAllDay && !$0.range.isEmpty }
+            .sorted { a, b in
+                if a.range.start != b.range.start { return a.range.start < b.range.start }
+                return a.id < b.id
+            }
+    }
 
     public func cells(inWeek row: Int) -> [FocusCellModel] {
         let start = row * 7

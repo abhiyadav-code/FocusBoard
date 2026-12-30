@@ -61,12 +61,16 @@ private struct BoardWindow: View {
                     board: model.board,
                     today: CalendarDate(date: timeline.date, calendar: .current),
                     clock: FocusPresentation.clock(of: timeline.date)),
+                scheduleDay: model.scheduleDay,
                 status: model.status,
                 actions: BoardActions(
                     open: { NSWorkspace.shared.open($0) },
                     connect: { Task { await model.connect() } },
                     refresh: { Task { await model.refresh() } },
-                    allowCalendar: { Task { await model.allowCalendar() } }))
+                    allowCalendar: { Task { await model.allowCalendar() } },
+                    showDay: { day in Task { await model.showDay(day) } },
+                    change: { item, change in Task { await model.change(item, change) } },
+                    notice: { Task { await model.followNotice() } }))
         }
         .ignoresSafeArea()
         .task {

@@ -16,7 +16,7 @@ enum WindowRenders {
 
     static let sizes: [(String, CGFloat, CGFloat)] = [
         ("min", 520, 480), ("narrow-tall", 520, 900), ("small", 720, 480),
-        ("third", 854, 1100), ("default", 1120, 720), ("half", 1280, 900), ("full", 2400, 1300),
+        ("third", 854, 1100), ("default", 1120, 720), ("half", 1280, 900), ("full", 2560, 1410),
     ]
 
     static func run(sample: Board, into directory: URL) throws {
@@ -50,9 +50,18 @@ enum WindowRenders {
             CalendarChoice(id: "h", title: "Home", account: "iCloud", colorHex: "#AF52DE", isWork: false),
             CalendarChoice(id: "s", title: "School", account: "iCloud", colorHex: "#FF2D55", isWork: false),
         ])
-        let board = Board(workstreams: sample.workstreams, items: sample.items, spans: sample.spans,
+        var board = Board(workstreams: sample.workstreams, items: sample.items, spans: sample.spans,
                           blackouts: sample.blackouts, schedule: schedule)
-        let p = FocusPresentation(board: board, today: day, clock: ClockTime(hour: 12, minute: 20))
+        // Your own data instead of the sample, for judging a design. Keep the
+        // pictures out of the repository.
+        let environment = ProcessInfo.processInfo.environment
+        if let tasks = environment["FOCUSBOARD_TASKS"], let planFile = environment["FOCUSBOARD_PLAN"],
+           let plan = BoardStore.load(from: URL(fileURLWithPath: planFile)) {
+            let snapshot = try JSONDecoder().decode(GoogleTasksSnapshot.self,
+                                                    from: Data(contentsOf: URL(fileURLWithPath: tasks)))
+            board = LiveBoard.compose(snapshot: snapshot, plan: plan, schedule: plan.schedule)
+        }
+        let p = FocusPresentation(board: board, today: day, clock: ClockTime(hour: 12, minute: 45))
 
         _ = NSApplication.shared
         let picker = NSHostingView(rootView: CalendarSettings(calendars: calendars, allowed: true, allow: {}, set: { _, _ in }))
@@ -66,28 +75,65 @@ enum WindowRenders {
             try rep.representation(using: .png, properties: [:])?
                 .write(to: directory.appendingPathComponent("settings.png"))
         }
+        // Monday in the schedule, with one task just ticked off.
+        let monday = CalendarDate(year: 2027, month: 1, day: 4)
+        let ticked = p.top3.first
+        var after = BoardStatus(tasks: .synced(Date()), calendar: .ok)
+        if let ticked {
+            after.done = [ticked.id]
+            after.notice = BoardStatus.Notice("Done: \(ticked.title)", action: "Undo")
+        }
+        let moved = AppBoardView(presentation: p, scheduleDay: monday, status: after, actions: BoardActions())
+        try draw(moved, width: 2560, height: 1410, dark: false, file: "window-full-monday.png", into: directory)
+
+        // The card a click on a task shows. A real popover is its own window, which
+        // a snapshot cannot see, so it is laid over the board here.
+        let clicked = p.nextMilestone.flatMap { p.index.milestone(of: $0.span) } ?? p.top3.first
+        if let clicked {
+            let board = AppBoardView(presentation: p, status: BoardStatus(tasks: .synced(Date()), calendar: .ok),
+                                     actions: BoardActions())
+                .overlay(alignment: .topLeading) { card(clicked, p).offset(x: 1390, y: 330) }
+            try draw(board, width: 2560, height: 1410, dark: false, file: "window-full-card.png", into: directory)
+        }
+        if let linked = p.board.items.first(where: { $0.note?.contains("https://") == true && ($0.due ?? day) > day }) {
+            let framed = card(linked, p).padding(30).background(Color.white)
+            let size = NSHostingView(rootView: framed).fittingSize
+            try draw(framed, width: size.width, height: size.height, dark: false, file: "card-link.png", into: directory)
+        }
+
         for (name, width, height) in sizes {
             for dark in [false, true] {
                 if dark && !["default", "min"].contains(name) { continue }
                 let view = AppBoardView(presentation: p,
                                         status: BoardStatus(tasks: .synced(Date()), calendar: .ok),
                                         actions: BoardActions())
-                let window = NSWindow(contentRect: NSRect(x: 0, y: 0, width: width, height: height),
-                                      styleMask: [.borderless], backing: .buffered, defer: false)
-                window.isReleasedWhenClosed = false
-                window.appearance = NSAppearance(named: dark ? .darkAqua : .aqua)
-                let host = NSHostingView(rootView: view)
-                window.contentView = host
-                host.frame = NSRect(x: 0, y: 0, width: width, height: height)
-                host.layoutSubtreeIfNeeded()
-                RunLoop.main.run(until: Date().addingTimeInterval(0.4))
-                guard let rep = host.bitmapImageRepForCachingDisplay(in: host.bounds) else { continue }
-                host.cacheDisplay(in: host.bounds, to: rep)
-                let file = "window-\(name)\(dark ? "-dark" : "").png"
-                try rep.representation(using: .png, properties: [:])?
-                    .write(to: directory.appendingPathComponent(file))
-                print("  \(file)  \(Int(width))x\(Int(height)) → drew \(Int(host.bounds.width))x\(Int(host.bounds.height))")
+                try draw(view, width: width, height: height, dark: dark,
+                         file: "window-\(name)\(dark ? "-dark" : "").png", into: directory)
             }
         }
+    }
+
+    private static func card(_ item: Item, _ p: FocusPresentation) -> some View {
+        TaskCard(item: item, presentation: p, dark: false) {}
+            .boardScale(WindowLayout(width: 2560, height: 1410).scale)
+            .background(RoundedRectangle(cornerRadius: 14).fill(.white)
+                .shadow(color: .black.opacity(0.28), radius: 24, y: 8))
+    }
+
+    private static func draw(_ view: some View, width: CGFloat, height: CGFloat, dark: Bool,
+                             file: String, into directory: URL) throws {
+        let window = NSWindow(contentRect: NSRect(x: 0, y: 0, width: width, height: height),
+                              styleMask: [.borderless], backing: .buffered, defer: false)
+        window.isReleasedWhenClosed = false
+        window.appearance = NSAppearance(named: dark ? .darkAqua : .aqua)
+        let host = NSHostingView(rootView: view)
+        window.contentView = host
+        host.frame = NSRect(x: 0, y: 0, width: width, height: height)
+        host.layoutSubtreeIfNeeded()
+        RunLoop.main.run(until: Date().addingTimeInterval(0.4))
+        guard let rep = host.bitmapImageRepForCachingDisplay(in: host.bounds) else { return }
+        host.cacheDisplay(in: host.bounds, to: rep)
+        try rep.representation(using: .png, properties: [:])?.write(to: directory.appendingPathComponent(file))
+        print("  \(file)  \(Int(width))x\(Int(height)) → drew \(Int(host.bounds.width))x\(Int(host.bounds.height))")
     }
 }

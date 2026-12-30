@@ -5,9 +5,9 @@
 //  The app window's geometry as plain arithmetic, so "does it resize well" is
 //  a unit test across every size instead of a drag of the corner.
 //
-//  The rule is Calendar's: type stays the size type should be, and space buys
-//  content. A bigger cell shows more task titles; a smaller one falls back to
-//  dots. Nothing scales and nothing overlaps.
+//  Space buys two things at once. Half of it goes to larger, better spaced type,
+//  because a big window is usually read from further away; the other half goes
+//  to content. Small windows keep standard Mac sizes and fall back to dots.
 //
 
 import Foundation
@@ -16,7 +16,10 @@ public struct WindowLayout: Hashable, Sendable {
 
     public static let minimumWidth: CGFloat = 520
     public static let minimumHeight: CGFloat = 480
+    public static let maximumScale: CGFloat = 1.6
 
+    /// Multiplies every text size and spacing. 1 up to the default window.
+    public let scale: CGFloat
     /// Schedule under the calendar, for a tall narrow window.
     public let isStacked: Bool
     /// Width of the left column when side by side.
@@ -26,7 +29,8 @@ public struct WindowLayout: Hashable, Sendable {
 
     public init(width: CGFloat, height: CGFloat) {
         isStacked = width < 700 && height >= 680
-        sidebarWidth = min(max(width * 0.31, 190), 380)
+        scale = min(max(1 + (min(width / 1120, height / 720) - 1) * 0.5, 1), Self.maximumScale)
+        sidebarWidth = min(max(width * 0.31, 190), 380 + (scale - 1) * 200)
         priorityLines = height >= 560 ? 2 : 1
     }
 }
@@ -34,29 +38,36 @@ public struct WindowLayout: Hashable, Sendable {
 /// What one day cell has room for.
 public struct DayCellLayout: Hashable, Sendable {
 
-    public static let numeralHeight: CGFloat = 22
-    public static let bandHeight: CGFloat = 16
-    public static let lineHeight: CGFloat = 16
     static let titleMinimumWidth: CGFloat = 60
 
+    public let scale: CGFloat
     public let showsBand: Bool
     /// Room beside the date for the month name or a milestone flag.
     public let showsBadges: Bool
-    /// Task lines that fit. Zero means dots.
+    /// Tasks that fit at one line each. Zero means dots.
     public let lineCapacity: Int
+    /// Height left for tasks.
+    let free: CGFloat
 
-    public var tasksTop: CGFloat {
-        Self.numeralHeight + (showsBand ? Self.bandHeight + 3 : 0)
-    }
+    public var numeralHeight: CGFloat { 22 * scale }
+    public var bandHeight: CGFloat { 16 * scale }
+    /// One line of task text.
+    public var lineHeight: CGFloat { 14 * scale }
+    /// Space between two tasks. Grows faster than the text, so a wrapped title
+    /// reads as one task and not as two.
+    public var taskGap: CGFloat { 3 + (scale - 1) * 10 }
 
-    public init(width: CGFloat, height: CGFloat) {
-        showsBadges = width >= 54
+    public var tasksTop: CGFloat { numeralHeight + (showsBand ? bandHeight + 3 + taskGap / 2 : 0) }
+
+    public init(width: CGFloat, height: CGFloat, scale: CGFloat = 1) {
+        self.scale = scale
+        let numeral = 22 * scale, band = 16 * scale, line = 14 * scale, gap = 3 + (scale - 1) * 10
+        showsBadges = width >= 54 * scale
         // The dots need 10 pt under the band, or the band goes.
-        showsBand = height >= Self.numeralHeight + Self.bandHeight + 12
-        let top = Self.numeralHeight + (showsBand ? Self.bandHeight + 3 : 0)
-        let free = height - top - 3
-        lineCapacity = width >= Self.titleMinimumWidth && free >= Self.lineHeight
-            ? Int(free / Self.lineHeight) : 0
+        showsBand = height >= numeral + band + 12 * scale
+        free = max(height - numeral - (showsBand ? band + 3 + gap / 2 : 0) - 3, 0)
+        lineCapacity = width >= Self.titleMinimumWidth * scale && free >= line
+            ? Int((free + gap) / (line + gap)) : 0
     }
 
     /// Titles to draw for `count` tasks, and how many the "+n more" line stands
@@ -71,7 +82,35 @@ public struct DayCellLayout: Hashable, Sendable {
     /// whole titles once every task already has a row.
     public func linesPerTitle(count: Int) -> Int {
         guard count > 0 else { return 1 }
-        return min(max(lineCapacity / count, 1), 4)
+        let text = free - taskGap * CGFloat(count - 1)
+        return min(max(Int(text / (lineHeight * CGFloat(count))), 1), 4)
+    }
+}
+
+/// How tall each week is. Weeks with a lot due borrow height from quiet ones, so
+/// a crowded day lists its tasks while an empty week does not hold blank space.
+public enum WeekHeights {
+
+    /// - Parameter busiest: for each week, the most tasks on any one of its days.
+    public static func heights(busiest: [Int], cellWidth: CGFloat, available: CGFloat,
+                               scale: CGFloat = 1) -> [CGFloat] {
+        guard !busiest.isEmpty else { return [] }
+        let count = CGFloat(busiest.count)
+        let equal = max(available / count, 1)
+        // Cells this narrow show dots, which need no extra height.
+        guard cellWidth >= DayCellLayout.titleMinimumWidth * scale else { return busiest.map { _ in equal } }
+        let base = max(equal * 0.6, min(equal, 50 * scale))
+        let gap = 3 + (scale - 1) * 10
+        // Room for two lines a task, up to twice an even share.
+        let needs = busiest.map { tasks -> CGFloat in
+            guard tasks > 0 else { return 0 }
+            let wanted = 38 * scale + 6 + gap / 2 + CGFloat(tasks) * (28 * scale + gap) - gap
+            return max(min(wanted, equal * 2) - base, 0)
+        }
+        let spare = available - base * count
+        let total = needs.reduce(0, +)
+        if total <= spare { return needs.map { base + $0 + (spare - total) / count } }
+        return needs.map { base + spare * $0 / total }
     }
 }
 

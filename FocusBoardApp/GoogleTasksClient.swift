@@ -2,7 +2,8 @@
 //  GoogleTasksClient.swift
 //  FocusBoardApp
 //
-//  Reads every open task from every list. Nothing here can write.
+//  Reads every open task from every list, and ticks one off or moves its date.
+//  It has no code to delete a task or to change its title or notes.
 //
 
 import Foundation
@@ -21,8 +22,11 @@ struct GoogleTasksClient {
 
     enum Failure: LocalizedError {
         case http(Int)
+        /// Signed in to read, not to change.
+        case needsPermission
         var errorDescription: String? {
             switch self {
+            case .needsPermission: return "FocusBoard needs permission to change tasks."
             case .http(403): return "Google refused access to Tasks (403)."
             case .http(429): return "Google asked FocusBoard to slow down (429)."
             case .http(let code): return "Google Tasks returned an error (\(code))."
@@ -42,6 +46,19 @@ struct GoogleTasksClient {
         return GoogleTasksSnapshot(fetchedAt: Date(), lists: result)
     }
 
+    func apply(_ change: TaskChange, task: String, list: String) async throws {
+        func escaped(_ id: String) -> String { id.addingPercentEncoding(withAllowedCharacters: .alphanumerics) ?? id }
+        var request = URLRequest(url: URL(string: "\(Self.base)/lists/\(escaped(list))/tasks/\(escaped(task))")!)
+        request.httpMethod = "PATCH"
+        request.setValue("application/json", forHTTPHeaderField: "Content-Type")
+        request.httpBody = change.body
+        do {
+            _ = try await send(request)
+        } catch Failure.http(403) {
+            throw Failure.needsPermission
+        }
+    }
+
     private func all<T: Decodable>(_ path: String, _ query: [String: String]) async throws -> [T] {
         var out: [T] = []
         var token: String?
@@ -57,16 +74,20 @@ struct GoogleTasksClient {
         return out
     }
 
-    private func get<T: Decodable>(_ url: URL, retry: Bool = true) async throws -> T {
-        var request = URLRequest(url: url)
-        request.setValue("Bearer \(try await auth.accessToken())", forHTTPHeaderField: "Authorization")
-        let (data, response) = try await URLSession.shared.data(for: request)
+    private func get<T: Decodable>(_ url: URL) async throws -> T {
+        try JSONDecoder().decode(T.self, from: await send(URLRequest(url: url)))
+    }
+
+    private func send(_ request: URLRequest, retry: Bool = true) async throws -> Data {
+        var signed = request
+        signed.setValue("Bearer \(try await auth.accessToken())", forHTTPHeaderField: "Authorization")
+        let (data, response) = try await URLSession.shared.data(for: signed)
         let code = (response as? HTTPURLResponse)?.statusCode ?? 0
         if code == 401, retry {
             await auth.dropAccessToken()
-            return try await get(url, retry: false)
+            return try await send(request, retry: false)
         }
         guard code == 200 else { throw Failure.http(code) }
-        return try JSONDecoder().decode(T.self, from: data)
+        return data
     }
 }

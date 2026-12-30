@@ -134,6 +134,7 @@
     {
       "id": "gt:c2FtcGxlNjk4YmZiNmUyNw",
       "title": "Draft the pricing page concept",
+      "note": "Three plans, side by side. Show the yearly price first and keep the free plan easy to find.\n\nDraft: https://docs.example.com/pricing-page-draft",
       "workstreamId": "website",
       "due": "2026-12-31",
       "kind": "milestone",

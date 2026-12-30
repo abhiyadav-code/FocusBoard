@@ -57,6 +57,11 @@ public struct GoogleTasksSnapshot: Codable, Hashable, Sendable {
         self.fetchedAt = fetchedAt
         self.lists = lists
     }
+
+    /// The list a task is in, which Google needs to change it.
+    public func listId(ofTask id: String) -> String? {
+        lists.first { $0.tasks.contains { $0.id == id } }?.id
+    }
 }
 
 // MARK: - Mapping

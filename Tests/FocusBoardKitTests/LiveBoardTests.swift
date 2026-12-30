@@ -68,11 +68,13 @@ final class WindowLayoutTests: XCTestCase {
 
     /// Sweeps every window size a drag can pass through.
     func testEveryCellSizeFitsWhatItPromises() {
-        for width in stride(from: CGFloat(30), through: 400, by: 3) {
+        for scale in [CGFloat(1), 1.25, 1.6] {
+        for width in stride(from: CGFloat(30), through: 400, by: 6) {
             for height in stride(from: CGFloat(30), through: 300, by: 3) {
-                let cell = DayCellLayout(width: width, height: height)
+                let cell = DayCellLayout(width: width, height: height, scale: scale)
                 XCTAssertGreaterThanOrEqual(cell.lineCapacity, 0)
-                let used = cell.tasksTop + CGFloat(cell.lineCapacity) * DayCellLayout.lineHeight
+                let used = cell.tasksTop + CGFloat(cell.lineCapacity) * cell.lineHeight
+                    + CGFloat(max(cell.lineCapacity - 1, 0)) * cell.taskGap
                 if cell.lineCapacity > 0 { XCTAssertLessThanOrEqual(used, height) }
                 for count in 0...12 {
                     let split = cell.split(count: count)
@@ -80,11 +82,13 @@ final class WindowLayoutTests: XCTestCase {
                     XCTAssertLessThanOrEqual(split.titles + (split.hidden > 0 ? 1 : 0),
                                              max(cell.lineCapacity, 1))
                     if split.hidden == 0, count > 0 {
-                        XCTAssertLessThanOrEqual(cell.linesPerTitle(count: count) * count,
-                                                 cell.lineCapacity)
+                        let text = CGFloat(cell.linesPerTitle(count: count) * count) * cell.lineHeight
+                        let gaps = CGFloat(count - 1) * cell.taskGap
+                        XCTAssertLessThanOrEqual(cell.tasksTop + text + gaps, height)
                     }
                 }
             }
+        }
         }
     }
 
@@ -96,6 +100,82 @@ final class WindowLayoutTests: XCTestCase {
             XCTAssertGreaterThanOrEqual(lines, last - 1)
             last = max(last, lines)
         }
+    }
+
+    func testTextGrowsWithTheWindowAndNeverShrinks() {
+        XCTAssertEqual(WindowLayout(width: 520, height: 480).scale, 1)
+        XCTAssertEqual(WindowLayout(width: 1120, height: 720).scale, 1)
+        XCTAssertGreaterThan(WindowLayout(width: 2560, height: 1410).scale, 1.4)
+        XCTAssertEqual(WindowLayout(width: 6000, height: 4000).scale, WindowLayout.maximumScale)
+        // A wide but short window has no room for larger type.
+        XCTAssertEqual(WindowLayout(width: 2560, height: 700).scale, 1)
+    }
+
+    func testBusyWeeksBorrowHeightAndTheGridStillFits() {
+        for total in stride(from: CGFloat(200), through: 1400, by: 25) {
+            for scale in [CGFloat(1), 1.3, 1.6] {
+                for busiest in [[0, 0, 0, 0, 0], [2, 12, 2, 0, 0], [9, 9, 9, 9, 9], [0, 0, 0, 0, 40]] {
+                    let heights = WeekHeights.heights(busiest: busiest, cellWidth: 200, available: total, scale: scale)
+                    XCTAssertEqual(heights.reduce(0, +), total, accuracy: 0.01)
+                    XCTAssertGreaterThanOrEqual(heights.min()!, total / 5 * 0.6 - 0.01)
+                    XCTAssertEqual(heights.max()!, heights[busiest.firstIndex(of: busiest.max()!)!], accuracy: 0.01)
+                }
+            }
+        }
+        // Dots need no extra height, so narrow windows keep an even grid.
+        XCTAssertEqual(Set(WeekHeights.heights(busiest: [0, 9, 0, 0, 0], cellWidth: 40, available: 250)), [50])
+    }
+
+    func testTickingOffATaskHidesItAndUndoBringsItBack() {
+        let snapshot = GoogleTasksSnapshot(fetchedAt: Date(), lists: [
+            GoogleTaskList(id: "L1", title: "One", tasks: [GoogleTask(id: "a", title: "A")]),
+            GoogleTaskList(id: "L2", title: "Two", tasks: [GoogleTask(id: "b", title: "B", due: "2026-12-31")]),
+        ])
+        func open(_ s: GoogleTasksSnapshot) -> [String] {
+            LiveBoard.compose(snapshot: s, plan: .empty, schedule: []).items.map(\.id).sorted()
+        }
+        XCTAssertEqual(snapshot.listId(ofTask: "b"), "L2")
+        XCTAssertNil(snapshot.listId(ofTask: "zzz"))
+        let done = snapshot.applying(.completed(true), toTask: "b")
+        XCTAssertEqual(open(done), ["gt:a"])
+        XCTAssertEqual(done.applying(.completed(false), toTask: "b").lists[1].tasks[0].due, "2026-12-31")
+        XCTAssertEqual(open(done.applying(.completed(false), toTask: "b")), ["gt:a", "gt:b"])
+    }
+
+    func testMovingATaskChangesOnlyItsDate() {
+        let snapshot = GoogleTasksSnapshot(fetchedAt: Date(), lists: [
+            GoogleTaskList(id: "L", title: "One", tasks: [GoogleTask(id: "a", title: "A", due: "2026-12-31", notes: "n")])])
+        let day = CalendarDate(year: 2027, month: 1, day: 4)
+        let moved = snapshot.applying(.due(day), toTask: "a")
+        let item = LiveBoard.compose(snapshot: moved, plan: .empty, schedule: []).items[0]
+        XCTAssertEqual(item.due, day)
+        XCTAssertEqual(item.note, "n")
+        XCTAssertNil(moved.applying(.due(nil), toTask: "a").task("a")?.due)
+
+        func body(_ change: TaskChange) -> String { String(decoding: change.body, as: UTF8.self) }
+        XCTAssertEqual(body(.due(day)), #"{"due":"2027-01-04T00:00:00.000Z"}"#)
+        XCTAssertEqual(body(.due(nil)), #"{"due":null}"#)
+        XCTAssertEqual(body(.completed(true)), #"{"status":"completed"}"#)
+        XCTAssertEqual(body(.completed(false)), #"{"completed":null,"status":"needsAction"}"#)
+    }
+
+    func testNoteLinksAreWebAddressesOnly() {
+        let note = "Draft: https://example.com/doc/1 and again https://example.com/doc/1, file:///etc/passwd, "
+            + "me@example.com, http://example.org."
+        let item = Item(id: "gt:a", title: "A", workstreamId: "w", due: nil, note: note)
+        XCTAssertEqual(item.noteLinks.map(\.absoluteString), ["https://example.com/doc/1", "http://example.org"])
+        XCTAssertEqual(Item.webLinks(in: "On example.com/apply: due Friday").map(\.url.absoluteString), ["http://example.com/apply"])
+        XCTAssertEqual(item.googleTaskId, "a")
+        XCTAssertNil(Item(id: "plan-1", title: "P", workstreamId: "w", due: nil).googleTaskId)
+    }
+
+    func testScheduleOfAnotherDay() {
+        let monday = CalendarDate(year: 2027, month: 1, day: 4)
+        let p = FocusPresentation(board: BoardStore.sample(), today: CalendarDate(year: 2026, month: 12, day: 30),
+                                  clock: ClockTime(hour: 12))
+        XCTAssertFalse(p.schedule(on: monday).isEmpty)
+        XCTAssertTrue(p.schedule(on: monday).allSatisfy { $0.date == monday })
+        XCTAssertEqual(p.schedule(on: p.today), p.todaySchedule)
     }
 
     func testSidebarLeavesTheCalendarMostOfTheWindow() {

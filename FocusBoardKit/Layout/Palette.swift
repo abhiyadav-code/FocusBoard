@@ -20,6 +20,10 @@ public enum Palette {
     /// Used when a workstream carries no usable colour.
     public static let fallbackHex = "#7A8899"
 
+    /// Colours to choose from for a focus area, far enough apart to tell in a wash.
+    public static let choices = ["#2F6FEB", "#1FA97A", "#D4492F", "#7B5BD6", "#B8469E",
+                                 "#C08A2E", "#2A9DB0", "#5F8A3A", "#E0701B", "#7A8899"]
+
     // MARK: - Resolution
 
     /// The hex a workstream should be drawn in: its own, else neutral

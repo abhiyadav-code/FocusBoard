@@ -48,7 +48,8 @@ extension GoogleTasksSnapshot {
                 case .due(let day): due = day.map(TaskChange.timestamp)
                 }
                 return GoogleTask(id: task.id, title: task.title, parent: task.parent, status: status,
-                                  due: due, notes: task.notes, webViewLink: task.webViewLink)
+                                  due: due, notes: task.notes, webViewLink: task.webViewLink,
+                                  updated: task.updated)
             })
         })
     }

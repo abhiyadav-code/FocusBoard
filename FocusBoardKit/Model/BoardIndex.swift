@@ -88,9 +88,9 @@ public struct BoardIndex: Sendable {
     }
 
     /// The date a span's milestone lands on: the milestone item's due date when
-    /// there is one, otherwise the span's own end.
+    /// there is one, otherwise the span's own end. A focus with days of its own ends when they do.
     public func milestoneDate(of span: Span) -> CalendarDate {
-        milestone(of: span)?.due ?? span.end
+        span.isFixed ? span.end : milestone(of: span)?.due ?? span.end
     }
 
     public func isBlackout(_ date: CalendarDate) -> Bool {

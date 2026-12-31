@@ -214,6 +214,9 @@ public struct Span: Codable, Hashable, Sendable, Identifiable {
     public let milestoneItemId: String?
     public let stepItemIds: [String]
     public let confidence: SpanConfidence
+    /// Set by `FocusDays`, never by a file: its days were given one by one, so
+    /// neither its milestone nor its open work decides them.
+    public internal(set) var isFixed = false
 
     public init(id: String, label: String, workstreamId: String,
                 start: CalendarDate, end: CalendarDate,
@@ -301,6 +304,9 @@ public struct Board: Codable, Hashable, Sendable {
     public let blackouts: [Blackout]
     /// The schedule in the left column, read from the calendar.
     public let schedule: [ScheduleEntry]
+    /// The span each day was given to, or nil for a day meant to have none.
+    /// Set by `FocusDays`, never by a file.
+    public internal(set) var chosenDays: [CalendarDate: String?] = [:]
 
     public init(schemaVersion: Int = Board.supportedSchemaVersion,
                 generatedAt: Date? = nil,

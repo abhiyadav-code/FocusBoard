@@ -199,10 +199,7 @@ public struct TaskCard: View {
             if let symbol { Image(systemName: symbol) }
             Text(text)
         }
-        .font(.system(size: 12 * s, weight: .medium)).lineLimit(1).fixedSize()
-        .padding(.horizontal, 10 * s).padding(.vertical, 5 * s)
-        .background(RoundedRectangle(cornerRadius: 7, style: .continuous).fill(Color.primary.opacity(dark ? 0.14 : 0.07)))
-        .contentShape(Rectangle())
+        .boardChip(s)
     }
 
     private func reschedule(_ day: CalendarDate) {

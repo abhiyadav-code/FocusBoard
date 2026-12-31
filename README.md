@@ -10,7 +10,7 @@ on your Mac.
 - **Live Google Tasks.** Click a task for its notes and links. Mark it done or move its date without leaving the window.
 - **Your schedule**, today or any other day, from the calendars you choose, work and personal.
 - **Made for any window size.** A bigger window shows more and uses larger text.
-- **Asks before it can change anything.** FocusBoard signs in to read your tasks. It asks Google for more only when you first change one, and it writes nothing to your calendar.
+- **Asks before it can change anything.** FocusBoard signs in to read your tasks. It asks Google for more only when you first change something, and it writes nothing to your calendar.
 
 macOS 14 or later. Building needs Xcode 16 or later. Every name and task in this
 repository is made up.
@@ -93,7 +93,7 @@ bottom of the window.
 | Top 3 today | The three tasks to do first. |
 | Schedule | One day's events, with a red line at the current time. All-day events sit above it. |
 | Calendar | Five weeks, starting with this one. |
-| Bar under the calendar | The next milestone, how many days are left, and how many tasks are open. |
+| Bar under the calendar | The next focus, how many days away it is, and how many tasks are open. |
 | Bottom left | When Google Tasks last synced. |
 
 In the calendar:
@@ -106,8 +106,8 @@ In the calendar:
 
 ### Work with a task
 
-Click a task to see its card. The bar under the calendar opens the card of the
-milestone's task.
+Click a task to see its card. The bar under the calendar opens the
+next focus.
 
 <img src="docs/task-card.png" width="420" alt="A task's card with its notes, a link, and buttons to move it or mark it done">
 
@@ -116,12 +116,12 @@ milestone's task.
 - **Mark as done** completes the task in Google Tasks. The circle beside any task does the same.
 - **Open in Google Tasks** is there for everything else.
 
-A message at the bottom of the window offers **Undo** for about eight seconds.
+A message at the bottom of the window offers **Undo** for about ten seconds.
 
-The first time you change a task, FocusBoard asks you to approve it. Click
+The first time you change a task or a focus day, FocusBoard asks you to approve it. Click
 **Allow** and finish in your browser. Google has no permission for "complete
-only", so this one also covers editing and deleting. FocusBoard has no code for
-either: it only changes a task's status and due date.
+only", so this one also covers editing and deleting. FocusBoard does either only in
+its own **Focus days** list. Of your other tasks it changes the status and due date.
 
 ### See another day
 
@@ -162,7 +162,7 @@ back to dots, and a tall narrow window moves the schedule under the calendar.
 
 ### Refresh
 
-FocusBoard syncs every five minutes, and again when you return to it. Press ⌘R to
+FocusBoard syncs every minute, and again when you return to it. Press ⌘R to
 sync now. Calendar changes appear straight away.
 
 ### Organise Google Tasks
@@ -174,61 +174,54 @@ sync now. Calendar changes appear straight away.
 
 ## Plan your focus days
 
-Google Tasks holds what is due. It has no field for "this week is for the
-launch", so that lives in a plan file. Without a plan you still get tasks,
-priorities and schedule, but the days have no focus.
+Click a day's coloured band, or the focus at the top right, to change it. On a day
+without one, point at the day and click **+ Focus**.
 
-```json
-{
-  "schemaVersion": 1,
-  "workstreams": [
-    { "id": "website", "label": "Website relaunch", "color": "#2F6FEB",
-      "sourceParentId": "PROJECT_TASK_ID", "order": 1 }
-  ],
-  "items": [
-    { "id": "gt:TASK_ID", "title": "Draft the pricing page concept",
-      "workstreamId": "website", "kind": "milestone" }
-  ],
-  "spans": [
-    { "id": "span:pricing", "label": "Pricing page concept", "workstreamId": "website",
-      "start": "2026-12-28", "end": "2026-12-31",
-      "milestoneItemId": "gt:TASK_ID", "stepItemIds": ["gt:STEP_ID"],
-      "confidence": "confirmed" }
-  ],
-  "blackouts": [
-    { "start": "2026-12-24", "end": "2027-01-01", "label": "Holidays" }
-  ]
-}
+![Editing a focus](docs/focus-editor.png)
+
+- **Name, area and days.** The dates give every workday in the range to this focus.
+- **Only this day.** Give one day to another focus, or to none.
+- **Remove** leaves its days without a focus.
+
+Click the names under the calendar to rename, recolour, add or remove focus areas.
+Your projects in Google Tasks are areas already.
+
+### Where focus days are kept
+
+In a Google Tasks list called **Focus days**, which FocusBoard makes at your first
+change. Your other computers, your phone and your assistant all see the same one.
+
+| Task | Meaning |
+|---|---|
+| Title | The focus. `No focus` keeps a day free. |
+| Date | The day. Two days are two tasks. |
+| `Area: Website relaunch` in the notes | The focus area. |
+| `Planned by Robin: 2026-12-30 Pricing page` in the notes | An assistant chose this day. |
+
+One task without a date, **FocusBoard settings**, holds the areas and breaks:
+
+```
+Area: Website relaunch | #2F6FEB | project PROJECT_TASK_ID
+Area: Hiring | #C08A2E
+Break: 2026-12-24 to 2027-01-01 | Holidays
 ```
 
-| Field | Meaning |
-|---|---|
-| `workstreams` | A project's colour and order. `sourceParentId` is the project's Google task id. |
-| `items` | Marks a task as a `milestone` or `readout`, which gives it a flag. |
-| `spans` | A deliverable: when work on it starts and ends, its milestone, and the steps towards it. |
-| `blackouts` | Dates when reviewers are away. The header mentions them. |
+**Your edits win.** An assistant may change a day only while its "Planned by" line
+still matches the task's date and title. FocusBoard removes the line when you edit
+a day, and a change on your phone stops it matching.
 
-Task ids are in the app's cache once you have signed in:
-`~/Library/Containers/dev.focusboard.app/Data/Library/Application Support/FocusBoard/google-tasks.json`.
-Put `gt:` in front of an id everywhere except in `sourceParentId`.
+### Or use a plan file
 
-Import the plan. It shows at the next refresh:
+Until there is a **Focus days** list, FocusBoard can take the focus from a file. It
+stays on one Mac. [sample-board.json](FocusBoardKit/Fixtures/sample-board.json) is a
+complete example.
 
 ```bash
 ~/Applications/FocusBoard.app/Contents/MacOS/FocusBoard --import-plan < plan.json
 ```
 
-[sample-board.json](FocusBoardKit/Fixtures/sample-board.json) is a complete example.
-
-### How the focus is chosen
-
-A day belongs to the deliverable with the nearest milestone still ahead, among
-those whose span covers the day and that still have open work. Three things
-follow:
-
-- Consecutive days cluster, so a week reads as one thing.
-- Finished work gives up its days.
-- Weekends have no focus.
+A day then belongs to the span with the nearest milestone still ahead, among those
+that cover the day and still have open work. Weekends have no focus.
 
 ### How the top three are chosen
 
@@ -272,7 +265,7 @@ FocusBoard marks it with ✦ to set it apart from a meeting.
 ## Privacy and security
 
 - **Your data stays on your Mac.** The app talks to Google and to nothing else. It has no analytics.
-- **Read-only until you change a task.** The first sign-in uses the scope `tasks.readonly`. Marking a task done or moving it asks for `tasks`, once. The app only ever sends a status or a due date.
+- **Read-only until you change something.** The first sign-in uses the scope `tasks.readonly`. Marking a task done, moving it or editing a focus day asks for `tasks`, once. The app sends a status or a due date for your tasks, and writes whole tasks only in the **Focus days** list.
 - **Sign-in follows Google's desktop flow** with PKCE and a state check. A listener on `127.0.0.1` receives the reply once, then closes.
 - **Secrets live in the login keychain:** the Google client and the refresh token. Access tokens stay in memory.
 - **The cache and the plan are readable by your user account only**, inside the app's sandbox container.

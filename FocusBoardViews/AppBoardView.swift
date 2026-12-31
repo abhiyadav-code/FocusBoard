@@ -58,6 +58,7 @@ public struct BoardActions {
     public var showDay: (CalendarDate) -> Void
     public var change: (Item, TaskChange) -> Void
     public var notice: () -> Void
+    public var editFocus: (FocusDays, String) -> Void
 
     public init(open: @escaping (URL) -> Void = { _ in },
                 connect: @escaping () -> Void = {},
@@ -65,7 +66,8 @@ public struct BoardActions {
                 allowCalendar: @escaping () -> Void = {},
                 showDay: @escaping (CalendarDate) -> Void = { _ in },
                 change: @escaping (Item, TaskChange) -> Void = { _, _ in },
-                notice: @escaping () -> Void = {}) {
+                notice: @escaping () -> Void = {},
+                editFocus: @escaping (FocusDays, String) -> Void = { _, _ in }) {
         self.open = open
         self.connect = connect
         self.refresh = refresh
@@ -73,6 +75,7 @@ public struct BoardActions {
         self.showDay = showDay
         self.change = change
         self.notice = notice
+        self.editFocus = editFocus
     }
 }
 
@@ -80,13 +83,17 @@ public struct AppBoardView: View {
 
     let presentation: FocusPresentation
     let scheduleDay: CalendarDate
+    let focusDays: FocusDays
     let status: BoardStatus
     let actions: BoardActions
 
     public init(presentation: FocusPresentation, scheduleDay: CalendarDate? = nil,
+                focusDays: FocusDays = FocusDays(),
                 status: BoardStatus, actions: BoardActions) {
         self.presentation = presentation
         self.scheduleDay = scheduleDay ?? presentation.today
+        // Before there is a list, the first change starts one from what is shown.
+        self.focusDays = focusDays.isInUse ? focusDays : FocusDays(startingFrom: presentation)
         self.status = status
         self.actions = actions
     }
@@ -97,6 +104,7 @@ public struct AppBoardView: View {
             BoardContent(p: presentation, day: scheduleDay, status: status, actions: actions,
                          layout: layout, size: geo.size)
                 .environment(\.boardScale, layout.scale)
+                .environment(\.focusEditing, FocusEditing(days: focusDays, save: actions.editFocus))
                 .environment(\.taskActions, TaskActions(done: status.done, change: actions.change, open: actions.open))
         }
         .frame(minWidth: WindowLayout.minimumWidth, minHeight: WindowLayout.minimumHeight)
@@ -116,6 +124,8 @@ private struct BoardContent: View {
     @Environment(\.colorScheme) private var scheme
     @State private var showsOverdue = false
     @State private var showsMilestone = false
+    @State private var showsFocus = false
+    @State private var showsAreas = false
 
     private var dark: Bool { scheme == .dark }
     private var tint: Color { Palette.staticColor(hex: p.focusHex, dark: dark) }
@@ -210,8 +220,17 @@ private struct BoardContent: View {
             .sorted { ($0.due ?? p.today, $1.title) > ($1.due ?? p.today, $0.title) }
     }
 
-    @ViewBuilder
     private var focusChip: some View {
+        Button { showsFocus = true } label: { focusLabel.contentShape(Rectangle()) }
+            .buttonStyle(.plain)
+            .help("Change today's focus")
+            .popover(isPresented: $showsFocus, arrowEdge: .bottom) {
+                FocusEditor(day: p.today, presentation: p, dark: dark) { showsFocus = false }
+            }
+    }
+
+    @ViewBuilder
+    private var focusLabel: some View {
         if let workstream = p.focusWorkstream {
             HStack(spacing: 8 * s) {
                 RoundedRectangle(cornerRadius: 3, style: .continuous).fill(tint)
@@ -226,6 +245,8 @@ private struct BoardContent: View {
             .background(RoundedRectangle(cornerRadius: 10, style: .continuous)
                 .fill(tint.opacity(dark ? 0.22 : 0.12)))
             .accessibilityElement(children: .combine)
+        } else {
+            Text("Set today's focus").font(.system(size: 12 * s)).foregroundStyle(.secondary)
         }
     }
 
@@ -304,17 +325,26 @@ private struct BoardContent: View {
     }
 
     private var legend: some View {
-        ViewThatFits(in: .horizontal) {
-            legendRow(p.legend, labels: true)
-            VStack(alignment: .leading, spacing: 3 * s) {
-                legendRow(Array(p.legend.prefix(3)), labels: true)
-                legendRow(Array(p.legend.dropFirst(3)), labels: true)
+        let half = (p.legend.count + 1) / 2
+        return Button { showsAreas = true } label: {
+            ViewThatFits(in: .horizontal) {
+                legendRow(p.legend, labels: true)
+                VStack(alignment: .leading, spacing: 3 * s) {
+                    legendRow(Array(p.legend.prefix(half)), labels: true, edit: false)
+                    legendRow(Array(p.legend.dropFirst(half)), labels: true)
+                }
+                legendRow(p.legend, labels: false)
             }
-            legendRow(p.legend, labels: false)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .help("Edit focus areas")
+        .popover(isPresented: $showsAreas, arrowEdge: .top) {
+            AreasEditor(presentation: p, dark: dark)
         }
     }
 
-    private func legendRow(_ workstreams: [Workstream], labels: Bool) -> some View {
+    private func legendRow(_ workstreams: [Workstream], labels: Bool, edit: Bool = true) -> some View {
         HStack(spacing: labels ? 14 : 8) {
             ForEach(workstreams) { workstream in
                 HStack(spacing: 5 * s) {
@@ -325,7 +355,9 @@ private struct BoardContent: View {
                             .foregroundStyle(.secondary).lineLimit(1).fixedSize()
                     }
                 }
-                .help(workstream.label)
+            }
+            if edit {
+                Image(systemName: "pencil").font(.system(size: 11 * s)).foregroundStyle(.secondary)
             }
         }
     }
@@ -337,10 +369,10 @@ private struct BoardContent: View {
             let when = next.daysLeft == 0 ? "today"
                 : "in \(next.daysLeft) day\(next.daysLeft == 1 ? "" : "s")"
             let task = p.index.milestone(of: next.span)
-            Button { showsMilestone = task != nil } label: {
+            Button { showsMilestone = true } label: {
                 HStack(spacing: 7 * s) {
                     Image(systemName: "flag.fill").font(.system(size: 10 * s))
-                    Text("\(next.span.label) · \(p.absoluteDueLabel(next.date)) · \(when) · \(next.openSteps) open")
+                    Text("\(next.span.label) · \(p.absoluteDueLabel(next.date)) · \(when)\(next.openSteps > 0 ? " · \(next.openSteps) open" : "")")
                         .font(.system(size: 12 * s, weight: .semibold)).lineLimit(1)
                     Spacer(minLength: 0)
                 }
@@ -354,6 +386,8 @@ private struct BoardContent: View {
             .popover(isPresented: $showsMilestone, arrowEdge: .top) {
                 if let task {
                     TaskCard(item: task, presentation: p, dark: dark) { showsMilestone = false }
+                } else {
+                    FocusEditor(day: max(next.span.start, p.today), presentation: p, dark: dark) { showsMilestone = false }
                 }
             }
         }

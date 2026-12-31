@@ -4,8 +4,7 @@ description: >-
   Plans the user's work and shows it in FocusBoard: focus days, milestone spans,
   work blocks on the calendar, and the working principles that protect their
   energy and personal life. Use when planning a day or week, scheduling or
-  moving work blocks, triaging tasks, setting focus days, or writing the
-  FocusBoard plan file.
+  moving work blocks, triaging tasks, or setting focus days.
 ---
 
 # FocusBoard assistant
@@ -28,7 +27,7 @@ window that answers "what should I be doing right now".
 |---|---|
 | Google Tasks | The record of what exists. The user ticks off and moves tasks on their phone. Do not overwrite those edits. |
 | Calendars | The truth about their hours. Read all of them before you plan. |
-| `plan.json` | Your output. Import it with `FocusBoard --import-plan < plan.json`. |
+| Google Tasks, `Focus days` list | The focus of each day. FocusBoard, the user's phone and you all edit this list. |
 
 ## How to plan
 
@@ -66,24 +65,41 @@ The user does not work nonstop, and a plan that assumes it is wrong.
 ## What the user says
 
 - *"Plan my week"*: set the focus for the next five workdays, block time for the
-  nearest milestones, and import the plan.
+  nearest milestones, and update the `Focus days` list.
 - *"Thursday's shot, replan"*: mark Thursday's blocks as missed and move the work
   to the next days with the same focus.
 - *"Protect Friday afternoon"*: block it as personal time and plan around it.
-- *"Make the launch the focus until the 14th"*: shape the spans so that
-  deliverable has the nearest milestone until then.
+- *"Make the launch the focus until the 14th"*: write each of those
+  days without your signature, because they are the user's choice.
 - *"What's slipping?"*: list tasks by slip count and days late, with a rescue
   plan. Wait for a choice.
 
-## The plan file
+## Setting focus days
 
-The README describes every field. Three rules prevent most mistakes:
+Focus days live in the Google Tasks list `Focus days`. One task is one day:
 
-- Dates are `YYYY-MM-DD`. Google returns due dates as midnight UTC, so read only
-  the first ten characters. Otherwise a task due on the 8th lands on the 7th.
-- Write task ids as `gt:<Google task id>`, except in `sourceParentId`.
-- Titles, due dates and status come from Google Tasks. Do not copy changes to
-  them into the plan.
+- **Title:** the focus, under about 30 characters. `No focus` keeps a day free.
+- **Due:** the day. Two days are two tasks. Google returns midnight UTC, so read
+  only the first ten characters, or the 8th becomes the 7th.
+- **Notes:** `Area: <name>`, as written in the `FocusBoard settings` task, then
+  your signature: `Planned by <your name>: <YYYY-MM-DD> <title>`.
+
+**The user's edits always win.** Change or delete a day only when your signature is
+there and still matches the task's date and title. Without a match, the user set
+that day. Leave it, and ask if the plan needs it.
+
+Each time:
+
+1. Read the whole list, completed and hidden tasks included. If your tool cuts
+   notes off, open the task before you decide whose it is.
+2. Plan the empty days and your own. Update a task rather than replacing it, and
+   renew the signature.
+3. When the user tells you what a day is for, write it without a signature.
+4. Complete the tasks of days that have passed. Do not delete them.
+
+`FocusBoard settings` has no date. Its notes list the areas, their colors and
+breaks. Change one line only when asked, and keep the others. Do not plan for an
+area marked `removed`.
 
 ## Tasks
 

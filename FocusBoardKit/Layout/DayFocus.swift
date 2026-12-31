@@ -22,6 +22,8 @@ public struct DayFocus: Sendable, Hashable {
         /// passed most recently still owns it, because it is the thing running
         /// late.
         case overdue
+        /// The day was given to it.
+        case chosen
     }
 
     public let date: CalendarDate
@@ -97,6 +99,7 @@ public struct FocusPlan: Sendable {
     ///   point is where to spend the day, and finished work needs none.
     /// - Blackout days are claimed like any other. A blackout means reviewers
     ///   are out, not that nobody is working.
+    /// - A day that was given a focus keeps it, whatever the rule says.
     /// - Ties break on more open work first, then on span id, so the plan is
     ///   stable across renders.
     public static func derive(index: BoardIndex,
@@ -109,12 +112,23 @@ public struct FocusPlan: Sendable {
                 guard open > 0 else { return nil }
                 return (span, index.milestoneDate(of: span), open)
             }
-        guard !candidates.isEmpty else { return FocusPlan(byDate: [:]) }
+        let chosen = index.board.chosenDays
+        guard !candidates.isEmpty || !chosen.isEmpty else { return FocusPlan(byDate: [:]) }
 
         var result: [CalendarDate: DayFocus] = [:]
         var day = range.lowerBound
         while day <= range.upperBound {
             defer { day = CalendarDate(dayNumber: day.dayNumber + 1) }
+
+            if let choice = chosen[day] {
+                guard let span = choice.flatMap(index.span) else { continue }
+                let milestone = index.milestoneDate(of: span)
+                result[day] = DayFocus(date: day, workstreamId: span.workstreamId, spanId: span.id,
+                                       milestoneDate: milestone, reason: .chosen,
+                                       daysToMilestone: day.days(to: milestone),
+                                       openStepCount: index.steps(of: span).filter(\.isOpen).count)
+                continue
+            }
 
             let covering = candidates.filter { $0.span.start <= day && day <= $0.span.end }
             guard !covering.isEmpty else { continue }

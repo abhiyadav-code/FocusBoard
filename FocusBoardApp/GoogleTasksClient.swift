@@ -3,7 +3,7 @@
 //  FocusBoardApp
 //
 //  Reads every open task from every list, and ticks one off or moves its date.
-//  It has no code to delete a task or to change its title or notes.
+//  It writes whole tasks, and deletes them, only in the "Focus days" list.
 //
 
 import Foundation
@@ -40,20 +40,63 @@ struct GoogleTasksClient {
         for list in lists {
             let id = list.id.addingPercentEncoding(withAllowedCharacters: .alphanumerics) ?? list.id
             let tasks: [GoogleTask] = try await all("/lists/\(id)/tasks",
-                                                    ["maxResults": "100", "showCompleted": "false"])
+                                                    ["maxResults": "100", "showCompleted": "false"]
+                                                        // A past day ticked off still had its focus.
+                                                        .merging(FocusDays.isFocusList(list.title ?? "")
+                                                            ? ["showCompleted": "true", "showHidden": "true"] : [:]) { $1 })
             result.append(GoogleTaskList(id: list.id, title: list.title ?? "Tasks", tasks: tasks))
         }
         return GoogleTasksSnapshot(fetchedAt: Date(), lists: result)
     }
 
     func apply(_ change: TaskChange, task: String, list: String) async throws {
-        func escaped(_ id: String) -> String { id.addingPercentEncoding(withAllowedCharacters: .alphanumerics) ?? id }
-        var request = URLRequest(url: URL(string: "\(Self.base)/lists/\(escaped(list))/tasks/\(escaped(task))")!)
-        request.httpMethod = "PATCH"
-        request.setValue("application/json", forHTTPHeaderField: "Content-Type")
-        request.httpBody = change.body
+        try await write("PATCH", "/lists/\(Self.escaped(list))/tasks/\(Self.escaped(task))", change.body)
+    }
+
+    // MARK: Focus days
+
+    private struct Created: Decodable { let id: String }
+
+    /// The list of that name, or a new one.
+    func focusList() async throws -> String {
+        let lists: [ListInfo] = try await all("/users/@me/lists", ["maxResults": "100"])
+        if let list = lists.first(where: { FocusDays.isFocusList($0.title ?? "") }) { return list.id }
+        let body = try JSONEncoder().encode(["title": FocusDays.listTitle])
+        return try JSONDecoder().decode(Created.self, from: await write("POST", "/users/@me/lists", body)).id
+    }
+
+    /// Returns the new task's id when the write adds one.
+    func apply(_ change: FocusWrite, focusList list: String) async throws -> String? {
+        let tasks = "/lists/\(Self.escaped(list))/tasks"
+        switch change {
+        case .add:
+            return try JSONDecoder().decode(Created.self, from: await write("POST", tasks, change.body)).id
+        case .update(let id, _, _, _):
+            try await write("PATCH", "\(tasks)/\(Self.escaped(id))", change.body)
+        case .delete(let id):
+            do {
+                try await write("DELETE", "\(tasks)/\(Self.escaped(id))", nil)
+            } catch Failure.http(404) {
+                // Gone already.
+            }
+        }
+        return nil
+    }
+
+    private static func escaped(_ id: String) -> String {
+        id.addingPercentEncoding(withAllowedCharacters: .alphanumerics) ?? id
+    }
+
+    @discardableResult
+    private func write(_ method: String, _ path: String, _ body: Data?) async throws -> Data {
+        var request = URLRequest(url: URL(string: Self.base + path)!)
+        request.httpMethod = method
+        if let body {
+            request.setValue("application/json", forHTTPHeaderField: "Content-Type")
+            request.httpBody = body
+        }
         do {
-            _ = try await send(request)
+            return try await send(request)
         } catch Failure.http(403) {
             throw Failure.needsPermission
         }
@@ -87,7 +130,7 @@ struct GoogleTasksClient {
             await auth.dropAccessToken()
             return try await send(request, retry: false)
         }
-        guard code == 200 else { throw Failure.http(code) }
+        guard (200..<300).contains(code) else { throw Failure.http(code) }
         return data
     }
 }

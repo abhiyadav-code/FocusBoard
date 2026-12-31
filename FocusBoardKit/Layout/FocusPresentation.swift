@@ -164,7 +164,7 @@ public struct FocusPresentation: Sendable {
             let milestone = visible.first { $0.kind == .milestone || $0.kind == .readout }
             // Weekends keep no theme: the wash means "this day is for X", and a
             // weekend claimed by default would draw a plan nobody made.
-            let focus = isWeekend ? nil : plan.focus(on: date)
+            let focus = plan.focus(on: date).flatMap { isWeekend && $0.reason != .chosen ? nil : $0 }
 
             return FocusCellModel(
                 date: date,
@@ -243,15 +243,20 @@ public struct FocusPresentation: Sendable {
 
         // MARK: Legend and countdown
 
-        self.legend = Array(index.visibleWorkstreams(in: range).prefix(5))
+        // Areas in use, then any added in FocusBoard that nothing uses yet.
+        let visible = index.visibleWorkstreams(in: range)
+        let shown = Set(visible.map(\.id))
+        self.legend = visible + board.workstreams.filter { $0.id.hasPrefix("mine:") && !shown.contains($0.id) }
 
         self.nextMilestone = board.spans
-            .map { (span: $0, date: index.milestoneDate(of: $0)) }
-            .filter { $0.date >= today }
+            // Today's focus is at the top already, so days given out one by one
+            // count down to the next one's start.
+            .map { (span: $0, date: $0.isFixed ? $0.start : index.milestoneDate(of: $0)) }
+            .filter { $0.span.isFixed ? $0.date > today : $0.date >= today }
             .compactMap { entry -> MilestoneCountdown? in
                 var open = index.steps(of: entry.span).filter(\.isOpen).count
                 if let milestone = index.milestone(of: entry.span), milestone.isOpen { open += 1 }
-                guard open > 0 else { return nil }
+                guard open > 0 || entry.span.isFixed else { return nil }
                 return MilestoneCountdown(
                     span: entry.span,
                     hex: Palette.hex(for: index.workstream(for: entry.span)),
@@ -267,6 +272,22 @@ public struct FocusPresentation: Sendable {
     }
 
     // MARK: - Lookups
+
+    /// The focus a day shows, which on a weekend is only one given to it.
+    public func focus(on day: CalendarDate) -> Span? {
+        guard let focus = focusPlan.focus(on: day), !day.isWeekend || focus.reason == .chosen else { return nil }
+        return index.span(focus.spanId)
+    }
+
+    /// The days in view that show this focus, in order.
+    public func days(showing focus: String) -> [CalendarDate] {
+        cells.map(\.date).filter { self.focus(on: $0)?.id == focus }
+    }
+
+    /// Focuses still ahead, for giving a day to one of them.
+    public var currentFocuses: [Span] {
+        board.spans.filter { $0.end >= today }.sorted { ($0.start, $0.label) < ($1.start, $1.label) }
+    }
 
     /// Any day's timed events, in order. The schedule can show days other than today.
     public func schedule(on day: CalendarDate) -> [ScheduleEntry] {

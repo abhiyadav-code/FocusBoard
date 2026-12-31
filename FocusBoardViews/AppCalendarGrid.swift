@@ -73,7 +73,6 @@ struct AppCalendarGrid: View {
                             .fill(color.opacity(dark ? 0.32 : 0.18)))
                         .offset(x: CGFloat(run.startColumn) * (width + gap) + 3,
                                 y: layout.numeralHeight)
-                        .help(run.label)
                         .allowsHitTesting(false)
                 }
             }
@@ -94,6 +93,8 @@ private struct AppDayCell: View {
     @Environment(\.boardScale) private var s
     @State private var showsList = false
     @State private var hovering = false
+    @State private var showsFocus = false
+    @State private var hoveringBand = false
 
     private var wash: Color? { cell.focusHex.map { Palette.staticColor(hex: $0, dark: dark) } }
 
@@ -104,6 +105,7 @@ private struct AppDayCell: View {
                 RoundedRectangle(cornerRadius: 7, style: .continuous).fill(Color.primary.opacity(0.05))
             }
             numeral.padding(.top, 3 * s).padding(.leading, 5 * s)
+            if layout.showsBand, !cell.isPast { band }
             if layout.lineCapacity > 0 {
                 titles.padding(.top, layout.tasksTop).padding(.horizontal, 5 * s)
             } else if !cell.dots.isEmpty {
@@ -114,6 +116,16 @@ private struct AppDayCell: View {
         .contentShape(Rectangle())
         .onTapGesture { showsList = !cell.items.isEmpty }
         .onHover { hovering = $0 }
+        .contextMenu {
+            Button(cell.themeLabel == nil ? "Set Focus…" : "Edit Focus…") { showsFocus = true }
+            Button("Show in Schedule") { showDay(cell.date) }
+        }
+        .background {
+            // An anchor of its own: one view cannot present two popovers.
+            Color.clear.popover(isPresented: $showsFocus, arrowEdge: .trailing) {
+                FocusEditor(day: cell.date, presentation: presentation, dark: dark) { showsFocus = false }
+            }
+        }
         .popover(isPresented: $showsList, arrowEdge: .trailing) {
             if cell.items.count == 1 {
                 TaskCard(item: cell.items[0], presentation: presentation, dark: dark) { showsList = false }
@@ -123,6 +135,29 @@ private struct AppDayCell: View {
         }
         .accessibilityElement(children: .contain)
         .accessibilityLabel("\(heading), \(cell.items.count) due")
+    }
+
+    /// Where the focus is written, which is also where it is changed. The coloured
+    /// label itself is drawn once across the week, over this.
+    private var band: some View {
+        Button { showsFocus = true } label: {
+            HStack(spacing: 4 * s) {
+                if cell.themeLabel == nil, hoveringBand {
+                    Image(systemName: "plus")
+                    Text("Focus")
+                }
+                Spacer(minLength: 0)
+                if cell.themeLabel != nil, hoveringBand { Image(systemName: "pencil") }
+            }
+            .font(.system(size: 10.5 * s, weight: .semibold)).lineLimit(1).foregroundStyle(.secondary)
+            .padding(.horizontal, 6 * s)
+            .frame(maxWidth: .infinity, minHeight: layout.bandHeight, maxHeight: layout.bandHeight)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .onHover { hoveringBand = $0 }
+        .help(cell.themeLabel.map { "\($0)\nClick to change this focus" } ?? "Set a focus for this day")
+        .padding(.top, layout.numeralHeight)
     }
 
     private var heading: String {

@@ -24,9 +24,12 @@ public struct GoogleTask: Codable, Hashable, Sendable {
     public let due: String?
     public let notes: String?
     public let webViewLink: String?
+    /// RFC 3339, so later sorts after earlier.
+    public let updated: String?
 
     public init(id: String, title: String?, parent: String? = nil, status: String? = "needsAction",
-                due: String? = nil, notes: String? = nil, webViewLink: String? = nil) {
+                due: String? = nil, notes: String? = nil, webViewLink: String? = nil,
+                updated: String? = nil) {
         self.id = id
         self.title = title
         self.parent = parent
@@ -34,6 +37,7 @@ public struct GoogleTask: Codable, Hashable, Sendable {
         self.due = due
         self.notes = notes
         self.webViewLink = webViewLink
+        self.updated = updated
     }
 }
 
@@ -128,7 +132,7 @@ public enum LiveBoard {
                                           order: known?.order ?? 100 + extras))
         }
 
-        for list in snapshot.lists {
+        for list in snapshot.lists where !FocusDays.isFocusList(list.title) {
             let open = list.tasks.filter { $0.status != "completed" }
             let parentIds = Set(open.compactMap(\.parent))
             var workstreamByParent: [String: String] = [:]

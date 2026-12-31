@@ -16,6 +16,20 @@ struct TaskActions {
     var open: (URL) -> Void = { _ in }
 }
 
+/// Your changes to the focus days, and how a view saves more of them.
+struct FocusEditing {
+    var days = FocusDays()
+    /// The message names the change next to its Undo button.
+    var save: (_ days: FocusDays, _ message: String) -> Void = { _, _ in }
+
+    func change(_ message: String, _ body: (inout FocusDays) -> Void) {
+        var copy = days
+        body(&copy)
+        save(copy, message)
+    }
+}
+
+private struct FocusEditingKey: EnvironmentKey { static let defaultValue = FocusEditing() }
 private struct BoardScaleKey: EnvironmentKey { static let defaultValue: CGFloat = 1 }
 private struct TaskActionsKey: EnvironmentKey { static let defaultValue = TaskActions() }
 
@@ -24,6 +38,10 @@ extension EnvironmentValues {
     var boardScale: CGFloat {
         get { self[BoardScaleKey.self] }
         set { self[BoardScaleKey.self] = newValue }
+    }
+    var focusEditing: FocusEditing {
+        get { self[FocusEditingKey.self] }
+        set { self[FocusEditingKey.self] = newValue }
     }
     var taskActions: TaskActions {
         get { self[TaskActionsKey.self] }
@@ -69,5 +87,25 @@ struct TaskMark: View {
         .help(item.googleTaskId == nil ? "" : "Mark as done")
         .accessibilityLabel("Mark \(item.title) as done")
         .frame(width: size, height: size)
+    }
+}
+
+extension View {
+    /// A text field that grows with the window's type. The system's own border
+    /// keeps one height and cuts larger text off.
+    func boardField(_ s: CGFloat) -> some View {
+        textFieldStyle(.plain).font(.system(size: 13 * s))
+            .padding(.horizontal, 8 * s).padding(.vertical, 5 * s)
+            .background(RoundedRectangle(cornerRadius: 6, style: .continuous).fill(Color.primary.opacity(0.05)))
+            .overlay(RoundedRectangle(cornerRadius: 6, style: .continuous).strokeBorder(Color.primary.opacity(0.15)))
+    }
+
+    /// The grey rounded shape of a small choice.
+    func boardChip(_ s: CGFloat, on: Bool = false) -> some View {
+        font(.system(size: 12 * s, weight: .medium)).lineLimit(1).fixedSize()
+            .padding(.horizontal, 10 * s).padding(.vertical, 5 * s)
+            .background(RoundedRectangle(cornerRadius: 7, style: .continuous)
+                .fill(on ? Color.accentColor.opacity(0.18) : Color.primary.opacity(0.07)))
+            .contentShape(Rectangle())
     }
 }

@@ -55,11 +55,13 @@ enum WindowRenders {
         // Your own data instead of the sample, for judging a design. Keep the
         // pictures out of the repository.
         let environment = ProcessInfo.processInfo.environment
+        var focusDays = FocusDays()
         if let tasks = environment["FOCUSBOARD_TASKS"], let planFile = environment["FOCUSBOARD_PLAN"],
            let plan = BoardStore.load(from: URL(fileURLWithPath: planFile)) {
             let snapshot = try JSONDecoder().decode(GoogleTasksSnapshot.self,
                                                     from: Data(contentsOf: URL(fileURLWithPath: tasks)))
-            board = LiveBoard.compose(snapshot: snapshot, plan: plan, schedule: plan.schedule)
+            focusDays = FocusDays(snapshot)
+            board = focusDays.applied(to: LiveBoard.compose(snapshot: snapshot, plan: plan, schedule: plan.schedule))
         }
         let p = FocusPresentation(board: board, today: day, clock: ClockTime(hour: 12, minute: 45))
 
@@ -101,6 +103,28 @@ enum WindowRenders {
             try draw(framed, width: size.width, height: size.height, dark: false, file: "card-link.png", into: directory)
         }
 
+        // Changing the focus: the two editors, and the board after a change.
+        let synced = BoardStatus(tasks: .synced(Date()), calendar: .ok)
+        let full = AppBoardView(presentation: p, status: synced, actions: BoardActions())
+        try draw(full.overlay(alignment: .topLeading) {
+            raised(FocusEditor(day: day, presentation: p, dark: false) {}).offset(x: 1130, y: 260)
+        }, width: 2560, height: 1410, dark: false, file: "focus-editor.png", into: directory)
+        try draw(full.overlay(alignment: .bottomLeading) {
+            raised(AreasEditor(presentation: p, dark: false)).offset(x: 560, y: -150)
+        }, width: 2560, height: 1410, dark: false, file: "areas-editor.png", into: directory)
+        if let focus = p.focus(on: day) {
+            var days = focusDays.isInUse ? focusDays : FocusDays(startingFrom: p)
+            days.addArea("Your new area", color: "#E0701B")
+            days.save("Your new text", area: p.index.workstream(for: focus)?.label ?? "", from: day,
+                      to: day.adding(days: 1), replacing: p.days(showing: focus.id), today: day)
+            days.save("A focus you added", area: "Your new area", from: monday, to: monday.adding(days: 1), today: day)
+            var changed = synced
+            changed.notice = BoardStatus.Notice("Focus saved: Your new text", action: "Undo")
+            let after = FocusPresentation(board: days.applied(to: board), today: day, clock: p.clock)
+            try draw(AppBoardView(presentation: after, focusDays: days, status: changed, actions: BoardActions()),
+                     width: 2560, height: 1410, dark: false, file: "focus-after.png", into: directory)
+        }
+
         for (name, width, height) in sizes {
             for dark in [false, true] {
                 if dark && !["default", "min"].contains(name) { continue }
@@ -114,8 +138,11 @@ enum WindowRenders {
     }
 
     private static func card(_ item: Item, _ p: FocusPresentation) -> some View {
-        TaskCard(item: item, presentation: p, dark: false) {}
-            .boardScale(WindowLayout(width: 2560, height: 1410).scale)
+        raised(TaskCard(item: item, presentation: p, dark: false) {})
+    }
+
+    private static func raised(_ content: some View) -> some View {
+        content.boardScale(WindowLayout(width: 2560, height: 1410).scale)
             .background(RoundedRectangle(cornerRadius: 14).fill(.white)
                 .shadow(color: .black.opacity(0.28), radius: 24, y: 8))
     }

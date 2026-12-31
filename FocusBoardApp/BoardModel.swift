@@ -2,7 +2,7 @@
 //  BoardModel.swift
 //  FocusBoardApp
 //
-//  Keeps the window's board current: Google Tasks every five minutes and
+//  Keeps the window's board current: Google Tasks every minute and
 //  whenever the app comes forward, the calendar the moment it changes. Ticks
 //  tasks off and moves their dates in Google Tasks.
 //
@@ -22,6 +22,11 @@ final class BoardModel: ObservableObject {
     @Published private(set) var calendars: [CalendarChoice] = []
     @Published private(set) var status = BoardStatus(tasks: .syncing(last: nil), calendar: .ok)
 
+    /// The focus of each day, as shown.
+    @Published private(set) var focusDays = FocusDays()
+    /// The same, as last seen in Google Tasks.
+    private var savedDays = FocusDays()
+
     private let auth = GoogleAuth()
     private let calendar = EventKitCalendar()
     private var plan = Board.empty
@@ -31,6 +36,9 @@ final class BoardModel: ObservableObject {
     private var started = false
     private var lastSync = Date.distantPast
     private var timer: Timer?
+    private var activity: NSObjectProtocol?
+    /// One request a list, far below Google's daily allowance.
+    private static let syncInterval: TimeInterval = 60
 
     nonisolated static var cacheURL: URL {
         BoardStore.containerURL.appendingPathComponent("google-tasks.json")
@@ -44,6 +52,7 @@ final class BoardModel: ObservableObject {
         snapshot = (try? Data(contentsOf: Self.cacheURL))
             .flatMap { try? JSONDecoder().decode(GoogleTasksSnapshot.self, from: $0) }
         loadPlan()
+        snapshot.map(adoptFocusDays)
         compose()
 
         let center = NotificationCenter.default
@@ -59,7 +68,18 @@ final class BoardModel: ObservableObject {
                 await self?.loadCalendar()
             }
         }
-        timer = Timer.scheduledTimer(withTimeInterval: 300, repeats: true) { [weak self] _ in
+        // macOS slows the timers of an app whose window is covered, which is
+        // when a board falls behind unnoticed. The Mac itself may still sleep.
+        activity = ProcessInfo.processInfo.beginActivity(
+            options: .userInitiatedAllowingIdleSystemSleep, reason: "Keeping tasks up to date")
+        let timer = Timer(timeInterval: Self.syncInterval, repeats: true) { [weak self] _ in
+            Task { @MainActor in await self?.refresh() }
+        }
+        // `.common`, so an open menu or a drag does not hold it up.
+        RunLoop.main.add(timer, forMode: .common)
+        self.timer = timer
+        NSWorkspace.shared.notificationCenter.addObserver(
+            forName: NSWorkspace.didWakeNotification, object: nil, queue: .main) { [weak self] _ in
             Task { @MainActor in await self?.refresh() }
         }
 
@@ -133,7 +153,7 @@ final class BoardModel: ObservableObject {
 
     private enum FollowUp {
         case undo(Item, TaskChange, list: String)
-        case retry(Item, TaskChange)
+        case focus(FocusDays)
     }
     private var followUp: FollowUp?
     private var noticeTimer: Task<Void, Never>?
@@ -141,7 +161,19 @@ final class BoardModel: ObservableObject {
     private var localChanges: [(task: String, change: TaskChange, at: Date)] = []
 
     func change(_ item: Item, _ change: TaskChange) async {
-        guard let id = item.googleTaskId, let list = snapshot?.listId(ofTask: id) else { return }
+        guard let id = item.googleTaskId, let list = snapshot?.listId(ofTask: id) else {
+            return await tell("Nothing was changed", "“\(item.title)” is no longer in Google Tasks. Refresh and try again.")
+        }
+        // Asking first beats a refusal afterwards: a click that looks as if it
+        // worked and did not is the worst outcome.
+        if !mayChange {
+            let then: String
+            switch change {
+            case .completed: then = "“\(item.title)” is marked as done"
+            case .due(let day): then = "“\(item.title)” moves to \(day.map(Self.name) ?? "no date")"
+            }
+            guard await askPermission(then) else { return }
+        }
         if change == .completed(true) { status.done.insert(item.id) }
         defer { status.done.remove(item.id) }
         do {
@@ -154,16 +186,63 @@ final class BoardModel: ObservableObject {
                 try? await Task.sleep(for: .seconds(1.2))
                 if localChanges.last(where: { $0.task == id })?.change == .completed(false) { return }
             case .due(let day):
-                let when = day.map { $0.date().formatted(.dateTime.weekday().month().day()) } ?? "no date"
+                let when = day.map(Self.name) ?? "no date"
                 show("Moved to \(when): \(item.title)", action: "Undo", then: .undo(item, .due(item.due), list: list))
             }
             apply(change, task: id)
         } catch GoogleTasksClient.Failure.needsPermission {
-            show("To change tasks, FocusBoard needs your OK in Google.", action: "Allow",
-                 then: .retry(item, change), seconds: 20)
+            mayChange = false
+            await tell("Nothing was changed", "Google didn't give FocusBoard permission to change tasks. "
+                + "Try again, and tick the box for Google Tasks if Google shows one.")
         } catch {
-            show("Google Tasks wasn't changed. \(error.localizedDescription)")
+            await tell("Nothing was changed", error.localizedDescription)
         }
+    }
+
+    /// Signs in again for permission to change tasks. True once it is given.
+    private func askPermission(_ then: String) async -> Bool {
+        guard await ask("Allow FocusBoard to change your tasks?",
+                        "So far it can only read them. Google asks for your OK in the browser, once. "
+                            + "After that, \(then).",
+                        confirm: "Continue in Browser") else { return false }
+        await connect(for: .change)
+        if mayChange { return true }
+        var reason = "Google's permission page wasn't finished."
+        if case .failed(let text, _) = status.tasks { reason = text }
+        await tell("Nothing was changed", reason)
+        // The earlier sign-in still works for reading.
+        await syncTasks()
+        return false
+    }
+
+    private static func name(_ day: CalendarDate) -> String {
+        day.date().formatted(.dateTime.weekday().month().day())
+    }
+
+    /// A dialog on the window. True for the confirming button.
+    private func ask(_ title: String, _ text: String, confirm: String) async -> Bool {
+        let alert = NSAlert()
+        alert.messageText = title
+        alert.informativeText = text
+        alert.addButton(withTitle: confirm)
+        alert.addButton(withTitle: "Not Now")
+        return await run(alert) == .alertFirstButtonReturn
+    }
+
+    private func tell(_ title: String, _ text: String) async {
+        let alert = NSAlert()
+        alert.messageText = title
+        alert.informativeText = text
+        _ = await run(alert)
+    }
+
+    private func run(_ alert: NSAlert) async -> NSApplication.ModalResponse {
+        // The task's card is closing as this opens.
+        try? await Task.sleep(for: .seconds(0.3))
+        NSApplication.shared.activate(ignoringOtherApps: true)
+        let window = NSApplication.shared.windows.first { $0.isVisible && $0.canBecomeMain && $0.attachedSheet == nil }
+        guard let window else { return alert.runModal() }
+        return await alert.beginSheetModal(for: window)
     }
 
     private func undo(_ item: Item, _ change: TaskChange, list: String) async {
@@ -179,7 +258,7 @@ final class BoardModel: ObservableObject {
                 await syncTasks()
             }
         } catch {
-            show("Couldn't undo. \(error.localizedDescription)")
+            await tell("Couldn't undo", error.localizedDescription)
         }
     }
 
@@ -189,9 +268,7 @@ final class BoardModel: ObservableObject {
         clearNotice()
         switch next {
         case .undo(let item, let change, let list): await undo(item, change, list: list)
-        case .retry(let item, let change):
-            await connect(for: .change)
-            if case .synced = status.tasks { await self.change(item, change) }
+        case .focus(let before): await store(before)
         }
     }
 
@@ -202,7 +279,7 @@ final class BoardModel: ObservableObject {
         compose()
     }
 
-    private func show(_ text: String, action: String? = nil, then next: FollowUp? = nil, seconds: Double = 8) {
+    private func show(_ text: String, action: String? = nil, then next: FollowUp? = nil, seconds: Double = 10) {
         noticeTimer?.cancel()
         followUp = next
         status.notice = .init(text, action: action)
@@ -218,18 +295,92 @@ final class BoardModel: ObservableObject {
         status.notice = nil
     }
 
+    // MARK: Focus days
+
+    private var isWritingFocus = false
+    private var lastFocusWrite = Date.distantPast
+
+    private func adoptFocusDays(_ snapshot: GoogleTasksSnapshot) {
+        savedDays = FocusDays(snapshot)
+        focusDays = savedDays
+    }
+
+    /// Keeps your change to the focus days, with a way back.
+    func editFocus(_ days: FocusDays, _ message: String) async {
+        let before = focusDays
+        guard days != before else { return }
+        if savedDays.listId == nil {
+            // Another computer may have started the list since the last sync.
+            await syncTasks()
+            guard savedDays.listId == nil else {
+                return await tell("Your focus days just arrived from Google Tasks", "Nothing was changed. Have a look and try again.")
+            }
+        }
+        if !mayChange {
+            guard await askPermission("your focus days are kept in a list called “\(FocusDays.listTitle)” in Google Tasks, "
+                + "where your other computers and your assistant can see them") else { return }
+        }
+        show(message, action: "Undo", then: .focus(before.isInUse ? before : FocusDays(startingFrom: presentation)))
+        await store(days)
+    }
+
+    private var presentation: FocusPresentation { FocusPresentation(board: board) }
+
+    /// Shows the change at once and writes it to Google Tasks behind it. A change
+    /// made while another is being written waits its turn in `focusDays`.
+    private func store(_ days: FocusDays) async {
+        focusDays = days
+        compose()
+        guard !isWritingFocus else { return }
+        isWritingFocus = true
+        do {
+            let client = GoogleTasksClient(auth: auth)
+            if savedDays.listId == nil { savedDays.adopt(list: try await client.focusList()) }
+            let list = savedDays.listId!
+            while true {
+                focusDays.adopt(placeOf: savedDays)
+                let target = focusDays
+                let writes = target.writes(from: savedDays)
+                if writes.isEmpty { break }
+                var written = target
+                for write in writes {
+                    guard let id = try await client.apply(write, focusList: list),
+                          case .add(let key, _, _, _) = write else { continue }
+                    written.adopt(id, for: key)
+                    focusDays.adopt(id, for: key)
+                }
+                savedDays = written
+            }
+            isWritingFocus = false
+            lastFocusWrite = Date()
+        } catch {
+            isWritingFocus = false
+            lastFocusWrite = Date()
+            clearNotice()
+            if case GoogleTasksClient.Failure.needsPermission = error { mayChange = false }
+            // Google Tasks has the truth; what did not get there is taken back.
+            focusDays = savedDays
+            compose()
+            await syncTasks()
+            await tell("Your focus change wasn't saved", error.localizedDescription)
+        }
+    }
+
     // MARK: Google
 
     /// Set once permission to change tasks was given, so that connecting again
     /// does not quietly go back to reading only.
-    private static let mayChangeKey = "mayChangeTasks"
+    private var mayChange: Bool {
+        get { UserDefaults.standard.bool(forKey: "mayChangeTasks") }
+        set { UserDefaults.standard.set(newValue, forKey: "mayChangeTasks") }
+    }
 
     func connect(for asked: GoogleAuth.Permission? = nil) async {
-        let permission = asked ?? (UserDefaults.standard.bool(forKey: Self.mayChangeKey) ? .change : .read)
+        let permission = asked ?? (mayChange ? .change : .read)
         status.tasks = .signingIn
         do {
             try await auth.signIn(for: permission)
-            if permission == .change { UserDefaults.standard.set(true, forKey: Self.mayChangeKey) }
+            if permission == .change { mayChange = true }
             // `syncTasks` stands aside while a sign-in is open, so close it first.
             status.tasks = .syncing(last: snapshot?.fetchedAt)
             NSApplication.shared.activate(ignoringOtherApps: true)
@@ -255,6 +406,7 @@ final class BoardModel: ObservableObject {
             localChanges.removeAll { $0.at < began }
             for change in localChanges { fresh = fresh.applying(change.change, toTask: change.task) }
             snapshot = fresh
+            if !isWritingFocus, lastFocusWrite < began { adoptFocusDays(fresh) }
             lastSync = Date()
             try? Self.save(fresh)
             compose()
@@ -274,7 +426,7 @@ final class BoardModel: ObservableObject {
     /// to sample tasks: a board that looks real and is not is worse than empty.
     private func compose() {
         if let snapshot {
-            board = LiveBoard.compose(snapshot: snapshot, plan: plan, schedule: schedule)
+            board = focusDays.applied(to: LiveBoard.compose(snapshot: snapshot, plan: plan, schedule: schedule))
         } else {
             board = Board(schedule: schedule)
         }
